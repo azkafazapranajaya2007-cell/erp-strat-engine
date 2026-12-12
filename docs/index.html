@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERP Strat Engine v1.0.0 — Tier-5 Strategic Intelligence</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --border: #1f2937;
+      --text: #f3f4f6; --muted: #9ca3af; --accent: #38bdf8;
+      --green: #10b981; --yellow: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.45rem; color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, input, button { background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; }
+    button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; cursor: pointer; }
+    button.commit { background: #059669; border-color: #059669; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .GREEN { background: rgba(16,185,129,0.15); color: var(--green); }
+    .YELLOW { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .RED { background: rgba(239,68,68,0.15); color: var(--red); }
+    .hash { font-family: monospace; font-size: 0.78rem; color: #7dd3fc; word-break: break-all; }
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.85rem; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>ERP Strat Engine <code>v1.0.0</code> — Tier-5 Strategic Intelligence</h1>
+      <div class="subtitle">Static Sandbox • Adaptive Pricing • Multi-Objective Solver • Digital Twin • SHA-256 Audit Ledger</div>
+    </div>
+    <div class="controls">
+      <label>Role:
+        <select id="rbacRole" onchange="updateRoleUI()">
+          <option value="CONTROLLER">CONTROLLER (ctrl-exec-2026)</option>
+          <option value="OPERATOR">OPERATOR (op-demo-2026)</option>
+        </select>
+      </label>
+      <label>Budget ($): <input type="number" id="budgetInput" value="1800" min="100" step="100" style="width:100px" /></label>
+      <label>Cost Shock/mo (%): <input type="number" id="shockInput" value="3.0" min="0" max="30" step="0.5" style="width:75px" /></label>
+      <button class="primary" onclick="runCycle(false)">Simulate Cycle</button>
+      <button class="commit" id="commitBtn" onclick="runCycle(true)">Commit & Seal SHA-256</button>
+    </div>
+  </header>
+
+  <div id="statusBanner" class="alert">Ready. Switch RBAC role or adjust budget/shock parameters to execute Tier-5 Strategic Cycle.</div>
+
+  <div class="grid">
+    <div class="kpi"><div class="kpi-label">Allocated Capital</div><div class="kpi-val" id="kpiCapital">$0.00</div></div>
+    <div class="kpi"><div class="kpi-label">Expected Portfolio Margin</div><div class="kpi-val" id="kpiMargin">$0.00</div></div>
+    <div class="kpi"><div class="kpi-label">6M Twin Survival Score</div><div class="kpi-val" id="kpiSurvival">0 / 100</div></div>
+    <div class="kpi"><div class="kpi-label">SHA-256 Audit Blocks</div><div class="kpi-val" id="kpiBlocks">0 (VALID)</div></div>
+  </div>
+
+  <div class="card">
+    <h2>1. Adaptive Pricing & Multi-Objective Capital Allocation Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th><th>Zone</th><th>Unit Cost</th><th>Effective Floor Price</th>
+          <th>Pricing Action</th><th>Allocated Qty</th><th>Capital ($)</th><th>Utility / $</th><th>Constraint</th>
+        </tr>
+      </thead>
+      <tbody id="allocBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2. Cryptographic Hash-Chained Audit Ledger (SHA-256)</h2>
+    <table>
+      <thead>
+        <tr><th>Seq</th><th>Timestamp (UTC)</th><th>Role</th><th>Event</th><th>Prev Hash</th><th>Entry SHA-256 Hash</th></tr>
+      </thead>
+      <tbody id="ledgerBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const BASE_SKUS = [
+  { sku_id: "SKU-IND-101", name: "Industrial PLC Logic Module", cost: 120, margin: 18, vRisk: 0.15, varR: 0.22, zone: "YELLOW", min: 2, max: 15 },
+  { sku_id: "SKU-SNS-204", name: "Optical Proximity Array", cost: 60, margin: 30, vRisk: 0.08, varR: 0.12, zone: "GREEN", min: 3, max: 20 },
+  { sku_id: "SKU-PWR-309", name: "High-Load Servo Driver", cost: 150, margin: 45, vRisk: 0.65, varR: 0.72, zone: "RED", min: 1, max: 10 }
+];
+
+let auditChain = [];
+const GENESIS = "0".repeat(64);
+
+async function sha256(msg) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function updateRoleUI() {
+  const role = document.getElementById("rbacRole").value;
+  document.getElementById("commitBtn").disabled = (role !== "CONTROLLER");
+}
+
+async function runCycle(commit) {
+  const role = document.getElementById("rbacRole").value;
+  const budget = parseFloat(document.getElementById("budgetInput").value) || 0;
+  const shockPct = (parseFloat(document.getElementById("shockInput").value) || 0) / 100;
+
+  if (commit && role !== "CONTROLLER") {
+    document.getElementById("statusBanner").textContent = "403 RBAC DENIED: OPERATOR cannot seal SHA-256 ledger blocks.";
+    return;
+  }
+
+  // Module 4: Adaptive Pricing Policy
+  const calibrated = BASE_SKUS.map(s => {
+    const currPrice = s.cost + s.margin;
+    const bufPct = 0.25 + 0.20 * s.varR + 0.12 * s.vRisk + 0.05 + (s.zone === "RED" ? 0.05 : 0);
+    const uncapped = s.cost * (1 + bufPct);
+    const maxStep = currPrice * 1.15;
+    let effPrice = currPrice, action = "HOLD_ABOVE_FLOOR";
+    if (currPrice < uncapped) {
+      if (uncapped > maxStep) { effPrice = maxStep; action = "CAPPED_STEP_HIKE"; }
+      else { effPrice = uncapped; action = "RAISE_TO_FLOOR"; }
+    }
+    return { ...s, effPrice, effMargin: effPrice - s.cost, action };
+  });
+
+  // Module 1: Bounded Marginal-Utility Allocation
+  let rem = budget - calibrated.reduce((acc, s) => acc + s.min * s.cost, 0);
+  const qtys = Object.fromEntries(calibrated.map(s => [s.sku_id, rem >= 0 ? s.min : 0]));
+  const scored = calibrated.map(s => {
+    const u = Math.max(0, (s.effMargin * (1 - 0.4 * s.vRisk) * (1 - 0.5 * s.varR)) / s.cost);
+    return { ...s, u };
+  }).sort((a, b) => b.u - a.u);
+
+  if (rem >= 0) {
+    for (const s of scored) {
+      if (s.zone === "RED" || s.u <= 0) continue;
+      const add = Math.min(s.max - qtys[s.sku_id], Math.floor(rem / s.cost));
+      if (add > 0) { qtys[s.sku_id] += add; rem -= add * s.cost; }
+    }
+  }
+
+  let totCap = 0, totMargin = 0;
+  const tbody = document.getElementById("allocBody");
+  tbody.innerHTML = "";
+  for (const s of scored) {
+    const q = qtys[s.sku_id];
+    const cap = q * s.cost;
+    const m = q * s.effMargin;
+    totCap += cap; totMargin += m;
+    const constraint = rem < 0 ? "INFEASIBLE" : (s.zone === "RED" ? "GUARDRAIL_RED_LOCKED" : (q === s.max ? "MAX_QTY_BOUND" : "BUDGET_CEILING"));
+    tbody.innerHTML += `<tr>
+      <td><strong>${s.sku_id}</strong><br><small style="color:#9ca3af">${s.name}</small></td>
+      <td><span class="badge ${s.zone}">${s.zone}</span></td>
+      <td>$${s.cost.toFixed(2)}</td>
+      <td>$${s.effPrice.toFixed(2)}</td>
+      <td>${s.action}</td>
+      <td><strong>${q}</strong></td>
+      <td>$${cap.toFixed(2)}</td>
+      <td>${s.u.toFixed(4)}</td>
+      <td><code>${constraint}</code></td>
+    </tr>`;
+  }
+
+  // Module 2: 6-Month Digital Twin Stress Score
+  let feasibleMonths = 0;
+  for (let t = 1; t <= 6; t++) {
+    const floorCost = calibrated.reduce((acc, s) => acc + s.min * s.cost * Math.pow(1 + shockPct, t), 0);
+    if (floorCost <= budget * 0.88) feasibleMonths++;
+  }
+  const survival = Math.round((feasibleMonths / 6) * 100);
+
+  document.getElementById("kpiCapital").textContent = `$${totCap.toFixed(2)}`;
+  document.getElementById("kpiMargin").textContent = `$${totMargin.toFixed(2)}`;
+  document.getElementById("kpiSurvival").textContent = `${survival} / 100`;
+
+  // Module 3: SHA-256 Audit Ledger Seal
+  if (commit) {
+    const seq = auditChain.length + 1;
+    const ts = new Date().toISOString();
+    const prevHash = auditChain.length ? auditChain[auditChain.length - 1].entryHash : GENESIS;
+    const payload = JSON.stringify({ budget, totCap, totMargin, survival });
+    const entryHash = await sha256(`${seq}|${ts}|${role}|ALLOCATION_COMMITTED|${payload}|${prevHash}`);
+    auditChain.push({ seq, ts, role, event: "ALLOCATION_COMMITTED", prevHash, entryHash });
+    renderLedger();
+    document.getElementById("statusBanner").textContent = `COMMITTED: Block #${seq} cryptographically sealed with SHA-256.`;
+  } else {
+    document.getElementById("statusBanner").textContent = `SIMULATION COMPLETE (${role}): No state committed to SHA-256 ledger.`;
+  }
+}
+
+function renderLedger() {
+  document.getElementById("kpiBlocks").textContent = `${auditChain.length} (VALID)`;
+  const lbody = document.getElementById("ledgerBody");
+  lbody.innerHTML = auditChain.slice().reverse().map(b => `<tr>
+    <td>#${b.seq}</td><td>${b.ts}</td><td>${b.role}</td><td>${b.event}</td>
+    <td class="hash">${b.prevHash.slice(0, 18)}...</td>
+    <td class="hash">${b.entryHash}</td>
+  </tr>`).join("");
+}
+
+updateRoleUI();
+runCycle(true);
+</script>
+</body>
+</html>
