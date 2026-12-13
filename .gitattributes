@@ -3,5 +3,5 @@
 *.go linguist-detectable=true
 *.sql linguist-detectable=true
 *.sh linguist-detectable=true
-docs/* linguist-documentation=false
-frontend/* linguist-documentation=false
+docs/** linguist-documentation=false linguist-vendored=false
+frontend/** linguist-documentation=false linguist-vendored=false
