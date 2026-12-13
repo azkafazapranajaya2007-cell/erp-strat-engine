@@ -1,0 +1,7 @@
+*.js linguist-detectable=true linguist-vendored=false
+*.css linguist-detectable=true linguist-vendored=false
+*.go linguist-detectable=true
+*.sql linguist-detectable=true
+*.sh linguist-detectable=true
+docs/* linguist-documentation=false
+frontend/* linguist-documentation=false

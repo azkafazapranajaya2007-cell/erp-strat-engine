@@ -58,3 +58,15 @@ SELECT
     MAX(committed_at_utc) AS latest_seal_utc
 FROM strategic_audit_ledger
 GROUP BY actor_role;
+
+-- Default Industrial SKU Master Seed (Idempotent)
+INSERT OR IGNORE INTO sku_master (sku_id, sku_name, unit_cost_usd, expected_margin_usd, vendor_risk_index, var_ratio, guardrail_zone, min_qty, max_qty)
+VALUES
+    ('SKU-IND-101', 'Industrial PLC Logic Module', 120.0, 18.0, 0.15, 0.22, 'YELLOW', 2, 15),
+    ('SKU-SNS-204', 'Optical Proximity Array',      60.0, 30.0, 0.08, 0.12, 'GREEN',  3, 20),
+    ('SKU-PWR-309', 'High-Load Servo Driver',      150.0, 45.0, 0.65, 0.72, 'RED',    1, 10),
+    ('SKU-TEL-412', 'Edge Telemetry Gateway',       95.0, 22.0, 0.18, 0.25, 'GREEN',  2, 12);
+
+-- Index for Fast Time-Series & Role Governance Queries
+CREATE INDEX IF NOT EXISTS idx_ledger_role_time ON strategic_audit_ledger (actor_role, committed_at_utc DESC);
+CREATE INDEX IF NOT EXISTS idx_sku_guardrail_zone ON sku_master (guardrail_zone);
