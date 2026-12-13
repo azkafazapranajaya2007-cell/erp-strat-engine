@@ -1,16 +1,16 @@
 # ERP Strategic Intelligence Engine (`erp-strat-engine`)
 
-**Live Interactive Demo:** [https://azkafazapranajaya2007-cell.github.io/erp-strat-engine/](https://azkafazapranajaya2007-cell.github.io/erp-strat-engine/)
+**Live Interactive Cockpit:** [https://azkafazapranajaya2007-cell.github.io/erp-strat-engine/](https://azkafazapranajaya2007-cell.github.io/erp-strat-engine/)
 
 [![Architecture diagram of azkafazapranajaya2007-cell/erp-strat-engine](https://gitdiagram.com/azkafazapranajaya2007-cell/erp-strat-engine/diagram.png)](https://gitdiagram.com/azkafazapranajaya2007-cell/erp-strat-engine?utm_source=readme&utm_medium=picture)
 
-**Tier-5 Strategic Intelligence & Autonomous Optimization Layer (`v1.0.0`)** operating above the closed-loop 4-tier ERP ecosystem (`procure-match` -> `margin-pulse` -> `finflow-ledger` -> `erp-command-center`) via zero-dependency multi-objective optimization, isolated Digital Twin stress-testing, SHA-256 cryptographic audit chaining, and adaptive floor-price governance.
+**Tier-5 Autonomous Strategic Intelligence & Polyglot Control Tower (`v1.9.0`)** operating above the closed-loop 4-tier ERP ecosystem (`procure-match` -> `margin-pulse` -> `finflow-ledger` -> `erp-command-center`) via zero-dependency multi-objective optimization, 100x Monte Carlo Digital Twin stress-testing, SHA-256 cryptographic audit chaining, Go Edge telemetry ingestion, and adaptive floor-price governance.
 
 ## Architecture Overview
 
     +-----------------------------------------------------------------------+
-    |                    TIER 1–4 TELEMETRY & CONTROL PLANE                 |
-    |  procure-match (Vendor Risk) | margin-pulse (VaR) | finflow-ledger    |
+    |               TIER 1–4 TELEMETRY & GO EDGE GATEWAY (:8090)            |
+    |  procure-match | margin-pulse | finflow-ledger | edge/gateway.go (Go) |
     +-----------------------------------+-----------------------------------+
                                         |
                                         v
@@ -23,57 +23,60 @@
     |  [2] Multi-Objective Solver  --->  Bounded Marginal-Utility Capital   |
     |               |                    Allocation (GREEN / YELLOW / RED)  |
     |               v                                                       |
-    |  [3] What-If Digital Twin    --->  Multi-Month Crisis Stress-Test     |
+    |  [3] What-If Digital Twin    --->  6M Stress + 100x Monte Carlo Radar |
     |               |                    (Zero-Mutation State Snapshot)     |
     |               v                                                       |
-    |  [4] SHA-256 Audit Ledger    --->  Tamper-Evident SQLite WAL Seal     |
+    |  [4] SHA-256 Audit Ledger    --->  Tamper-Evident SQLite + Triggers   |
     +-----------------------------------+-----------------------------------+
                                         |
                                         v
     +-----------------------------------------------------------------------+
-    |  FastAPI Control Plane (/api/v1/tier5/*) & RBAC Governance            |
-    |  OPERATOR (Simulation Only)  vs  CONTROLLER (Cryptographic Commit)    |
+    |  Zero-Dependency Control Tower (app/server.py :8080) & Cockpit UI     |
+    |  Live Bridge -> erp-command-center | Ctrl+K Palette | Multi-Currency  |
     +-----------------------------------------------------------------------+
 
-## Core Engineering & Strategic Capabilities (`v1.0.0`)
+## Core Engineering & Polyglot Capabilities (`v1.9.0`)
 
 1. **Multi-Objective Capital Allocation Solver (`app/engine/optimizer.py`)**:
-  - Zero-dependency bounded marginal-utility integer solver optimizing cross-SKU working capital allocation under `finflow-ledger` budget ceilings.
-  - Penalizes nominal margins by `procure-match` vendor variance risk and `margin-pulse` Profit-at-Risk (VaR), while locking `RED`-zone SKUs unless explicitly overridden by `CONTROLLER`.
-2. **What-If Digital Twin & Crisis Stress-Test Simulator (`app/engine/digital_twin.py`)**:
-  - Executes isolated multi-month stress scenarios (compounding raw material cost inflation, vendor reliability drift, VaR escalation, and working capital haircuts) on deep-copied state snapshots without mutating production telemetry.
-  - Computes portfolio `survival_score`, cumulative margin erosion, and exact liquidity breach horizons (`first_infeasible_month`).
-3. **Cryptographic Hash-Chained Audit Ledger (`app/engine/audit_ledger.py`)**:
-  - Append-only, tamper-evident SHA-256 hash chain (`prev_hash -> entry_hash`) backed by thread-safe SQLite WAL mode (`PRAGMA journal_mode=WAL`, `threading.RLock()`).
-  - End-to-end cryptographic verification (`verify_chain()`) halts strategic execution immediately if historical blocks or RBAC records are altered.
+   - Zero-dependency bounded marginal-utility integer solver optimizing cross-SKU working capital allocation under `finflow-ledger` budget ceilings.
+   - Penalizes nominal margins by `procure-match` vendor variance risk and `margin-pulse` Profit-at-Risk (VaR), while locking `RED`-zone SKUs unless explicitly overridden by `CONTROLLER`.
+2. **What-If Digital Twin & 100x Monte Carlo Stress Radar (`app/engine/digital_twin.py` & `docs/assets/app.js`)**:
+   - Executes isolated 6-month stress scenarios (compounding raw material cost inflation, vendor reliability drift, VaR escalation, and crisis budget haircuts) alongside 100-run stochastic Monte Carlo confidence intervals (`P10`, `P50`, `P90`).
+3. **Cryptographic Hash-Chained Audit Ledger & SQL Warehouse (`app/engine/audit_ledger.py` & `sql/schema_and_analytics.sql`)**:
+   - Append-only, tamper-evident SHA-256 hash chain (`prev_hash -> entry_hash`) sealing both financial metrics and executive human decision rationales, protected at the database layer by SQLite `BEFORE UPDATE` / `BEFORE DELETE` immutability triggers and BI analytical views (`v_sku_risk_exposure`).
 4. **Adaptive Pricing Policy Agent (`app/engine/pricing_agent.py`)**:
-  - Computes dynamic, risk-adjusted SKU floor prices (`RAISE_TO_FLOOR`, `CAPPED_STEP_HIKE`, `HOLD_ABOVE_FLOOR`) incorporating a `strictness_score` learned directly from historical `CONTROLLER` approval/rejection patterns in the SHA-256 ledger.
+   - Computes dynamic, risk-adjusted SKU floor prices (`RAISE_TO_FLOOR`, `CAPPED_STEP_HIKE`, `HOLD_ABOVE_FLOOR`) incorporating a `strictness_score` learned directly from historical `CONTROLLER` approval patterns in the SHA-256 ledger.
+5. **Polyglot Edge & Command-Center Live Bridge (`edge/gateway.go` & `app/server.py`)**:
+   - **Go Industrial Telemetry Cluster (`edge/gateway.go`)**: Multi-node concurrent worker collecting industrial inflation and vendor drift signals on port `:8090`.
+   - **Zero-Dependency Bridge Server (`app/server.py`)**: Serves the executive cockpit on `:8080`, persists sealed blocks into SQLite (`data/erp_warehouse.db`), and dispatches live strategic posture events to `erp-command-center`.
 
-## Verification & Module Coverage
+## Verification & Polyglot Coverage
 
-Verified via `python3 -m unittest discover -s tests -v` (zero external runtime dependencies required for core engines):
+Verified via `./scripts/ops_doctor.sh` and `python3 -m unittest discover -s tests -v`:
 
-| Test Suite | Target Module | Verification Scope | Status |
+| Verification Suite | Target Module | Verification Scope | Status |
 | :--- | :--- | :--- | :--- |
 | `tests/test_optimizer.py` | `app/engine/optimizer.py` | Risk-adjusted ranking, `RED` guardrail lock, `CONTROLLER` override, infeasible budget handling | `5 / 5 OK` |
 | `tests/test_digital_twin.py` | `app/engine/digital_twin.py` | Zero-mutation isolation, multi-month inflation shock, guardrail downgrades & breach detection | `2 / 2 OK` |
 | `tests/test_audit_ledger.py` | `app/engine/audit_ledger.py` | Genesis-to-head SHA-256 linking, SQLite payload tampering & sequence deletion detection | `3 / 3 OK` |
 | `tests/test_pricing_and_orchestrator.py` | `pricing_agent.py` & `orchestrator.py` | Ledger-driven strictness learning, RBAC commit enforcement, end-to-end closed-loop seal | `4 / 4 OK` |
+| `scripts/ops_doctor.sh` | `app/server.py`, `sql/`, `edge/` | SQLite immutability triggers, Go telemetry vet, modular frontend asset integrity | `PASS` |
 
 ## Quickstart
 
-### 1. Zero-Dependency Engine Verification & CLI Demo
+### 1. Polyglot Diagnostics & Engine Verification
 
+    ./scripts/ops_doctor.sh
     python3 -m unittest discover -s tests -v
-    python3 scripts/run_cli_demo.py
 
-### 2. Optional REST API Server (FastAPI)
+### 2. Zero-Dependency SQLite Warehouse & Command-Center Bridge (`:8080`)
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    uvicorn app.main:app --host 0.0.0.0 --port 8005
+    python3 app/server.py
 
-### 3. RBAC Authentication Headers (`X-API-Key`)
-- `op-demo-2026` (`OPERATOR`): Authorized to run pricing simulations, capital optimization, and Digital Twin stress tests (`commit: false`).
-- `ctrl-exec-2026` (`CONTROLLER`): Full clearance to commit strategic decisions and seal SHA-256 blocks into the audit ledger (`commit: true`).
+### 3. Go Industrial Edge Telemetry Gateway (`:8090`, Optional)
+
+    go run edge/gateway.go
+
+### 4. RBAC Governance Roles
+- `op-demo-2026` (`OPERATOR`): Authorized to run pricing simulations, capital optimization, 100x Monte Carlo stress tests, and Digital Twin projections (`commit: false`).
+- `ctrl-exec-2026` (`CONTROLLER`): Full clearance to override `RED` guardrails, seal executive rationales into the SHA-256 ledger, and dispatch events to `erp-command-center` (`commit: true`).
