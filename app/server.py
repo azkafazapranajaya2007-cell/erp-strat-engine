@@ -8,6 +8,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
+from app.engine.sensitivity import analyze_portfolio_sensitivity
 from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -157,6 +158,28 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
                     "latest_sealed_decision": dict(latest) if latest else None,
                     "sku_risk_exposure": exposure,
                 })
+            finally:
+                conn.close()
+            return
+
+        if path == "/api/v1/sensitivity":
+            conn = get_db()
+            try:
+                skus = [
+                    {
+                        "sku_id": r["sku_id"],
+                        "sku_name": r["sku_name"],
+                        "unit_cost": r["unit_cost_usd"],
+                        "expected_unit_margin": r["expected_margin_usd"],
+                        "vendor_risk_index": r["vendor_risk_index"],
+                        "var_ratio": r["var_ratio"],
+                        "guardrail_zone": r["guardrail_zone"],
+                        "min_qty": r["min_qty"],
+                        "max_qty": r["max_qty"],
+                    }
+                    for r in conn.execute("SELECT * FROM sku_master").fetchall()
+                ]
+                self._send_json(HTTPStatus.OK, analyze_portfolio_sensitivity(skus, budget=2000.0))
             finally:
                 conn.close()
             return

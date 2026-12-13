@@ -648,6 +648,8 @@ async function runStrategicCycle(commit) {
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
+  renderRiskQuadrant(opt.allocations);
+  updateScenarioDelta();
   renderTwinSvg(opt.totalMargin, twin.timeline);
   renderMonthStrip(opt.totalMargin, twin.timeline);
 
@@ -1137,4 +1139,77 @@ async function syncFromBackendWarehouse() {
   } catch (e) {
     backendOnline = false;
   }
+}
+
+
+// === v2.1.0 Scenario A/B Comparator & 2D Risk Quadrant ===
+let pinnedScenario = null;
+
+function togglePinScenario() {
+  if (!lastReport) return;
+  const btn = document.getElementById("btnPinScenario");
+  if (pinnedScenario) {
+    pinnedScenario = null;
+    if (btn) btn.textContent = "📌 Pin Baseline";
+    document.getElementById("compareBanner").classList.remove("visible");
+    setBrief("Unpinned Scenario A comparator.", false);
+    return;
+  }
+  pinnedScenario = {
+    capital: lastReport.opt.totalCapital,
+    margin: lastReport.opt.totalMargin,
+    survival: lastReport.survival,
+    budget: lastReport.budget
+  };
+  if (btn) btn.textContent = "📌 Unpin A/B";
+  updateScenarioDelta();
+  setBrief(`📌 Pinned current state as Scenario A (${fmtMoney(pinnedScenario.margin)}/mo, Survival ${pinnedScenario.survival}/100). Adjust sliders to compare deltas!`, false);
+}
+
+function updateScenarioDelta() {
+  const banner = document.getElementById("compareBanner");
+  if (!banner || !pinnedScenario || !lastReport) return;
+  banner.classList.add("visible");
+  const dCap = lastReport.opt.totalCapital - pinnedScenario.capital;
+  const dMar = lastReport.opt.totalMargin - pinnedScenario.margin;
+  const dSur = lastReport.survival - pinnedScenario.survival;
+
+  const fmtD = (v, isMoney = true) => {
+    const sign = v >= 0 ? "+" : "";
+    const cls = v >= 0 ? "delta-pos" : "delta-neg";
+    return `<span class="${cls}">${sign}${isMoney ? fmtMoney(v, true) : v}</span>`;
+  };
+
+  document.getElementById("compareDeltas").innerHTML =
+    `vs Scenario A (${fmtMoney(pinnedScenario.margin, true)}/mo • ${pinnedScenario.survival}/100): ` +
+    `Capital ${fmtD(dCap)} | Monthly Margin ${fmtD(dMar)} | Survival ${fmtD(dSur, false)} pts`;
+}
+
+function renderRiskQuadrant(allocations) {
+  const svg = document.getElementById("quadrantSvg");
+  if (!svg) return;
+  const W = 260, H = 150, pad = 22;
+  const pW = W - pad * 2, pH = H - pad * 2;
+  const midX = pad + pW * 0.5, midY = pad + pH * 0.5;
+
+  let dots = "";
+  allocations.forEach((a, idx) => {
+    const cx = pad + Math.min(1, Math.max(0, a.vendor_risk_index)) * pW;
+    const cy = pad + pH - Math.min(1, Math.max(0, a.var_ratio)) * pH;
+    const r = Math.max(5, Math.min(14, 4 + Math.sqrt(a.cap || 0) * 0.25));
+    const col = a.guardrail_zone === "RED" ? "#f43f5e" : (a.guardrail_zone === "YELLOW" ? "#f59e0b" : "#10b981");
+    dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2">
+      <title>${a.sku_id}: Vendor Risk ${a.vendor_risk_index}, VaR ${a.var_ratio}, Cap ${fmtMoney(a.cap)}</title>
+    </circle>
+    <text x="${cx.toFixed(1)}" y="${(cy - r - 3).toFixed(1)}" fill="#cbd5e1" font-size="8.5" text-anchor="middle">${a.sku_id.split('-').pop()}</text>`;
+  });
+
+  svg.innerHTML = `
+    <rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" />
+    <line x1="${midX}" y1="${pad}" x2="${midX}" y2="${pad + pH}" stroke="#334155" stroke-dasharray="3,3" />
+    <line x1="${pad}" y1="${midY}" x2="${pad + pW}" y2="${midY}" stroke="#334155" stroke-dasharray="3,3" />
+    <text x="${pad + 4}" y="${pad + 10}" fill="#64748b" font-size="8">HIGH VaR</text>
+    <text x="${W - pad - 4}" y="${H - 6}" fill="#64748b" font-size="8" text-anchor="end">HIGH VENDOR RISK →</text>
+    ${dots}
+  `;
 }

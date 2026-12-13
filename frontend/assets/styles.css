@@ -265,3 +265,21 @@
       cursor: pointer; font-size: 0.84rem;
     }
     .cmd-item:hover { border-color: var(--cyan); background: var(--surface-3); }
+
+
+/* === v2.1.0 Scenario Comparator & 2D Risk Quadrant === */
+.compare-banner {
+  display: none; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 0.8rem;
+}
+.compare-banner.visible { display: flex; }
+.delta-pos { color: #34d399; font-weight: 700; font-family: monospace; }
+.delta-neg { color: #fb7185; font-weight: 700; font-family: monospace; }
+.quadrant-box {
+  display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: center;
+  margin-bottom: 16px; padding: 12px 14px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+@media (max-width: 780px) { .quadrant-box { grid-template-columns: 1fr; } }

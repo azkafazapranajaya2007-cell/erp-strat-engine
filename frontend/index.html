@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0a0e17" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v2.0.0 — Autonomous Executive Cockpit</title>
+  <title>ERP Strat Engine v2.1.0 — Autonomous Executive Cockpit</title>
   <link rel="stylesheet" href="./assets/styles.css" />
 
 </head>
@@ -19,7 +19,7 @@
         <div class="status-orb" id="orbStatus"></div>
       </div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">POLYGLOT v2.0.0</span>
+      <span class="pill">POLYGLOT v2.1.0</span>
       <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Configure profile, language & FX rate">USD • 1.00</span>
       <span class="kbd-pill" onclick="openCmdPalette()" title="Open Quick Command Palette">⌘K / Ctrl+K</span>
     </div>
@@ -140,7 +140,7 @@
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="panel_twin_title">What-If Digital Twin — 6-Month Margin & Liquidity Trajectory</h2>
-        <span class="chip" id="stressedBudgetChip">STRESSED CAP: $1,760</span>
+        <div style="display:flex;gap:8px;align-items:center;"><button type="button" class="btn-sm" id="btnPinScenario" onclick="togglePinScenario()">📌 Pin Baseline</button><span class="chip" id="stressedBudgetChip">STRESSED CAP: $1,760</span></div>
       </div>
       <div class="chart-wrap" id="chartWrap">
         <div class="chart-tooltip" id="chartTooltip"></div>
@@ -157,6 +157,7 @@
       </div>
 
       <!-- Monte Carlo 100-Run Probabilistic Confidence Strip -->
+      <div class="compare-banner" id="compareBanner"><span id="compareDeltas">Scenario A/B Active</span><button type="button" class="btn-sm" onclick="togglePinScenario()">✕ Clear</button></div>
       <div class="mc-ribbon" id="mcRibbon">
         <div class="mc-item"><span>P10 Worst-Case Survival</span><strong id="mcP10">-- / 100</strong></div>
         <div class="mc-item"><span>P50 Median Survival</span><strong id="mcP50">-- / 100</strong></div>
@@ -214,6 +215,7 @@
       <button type="submit" class="btn-primary" style="height:35px;" data-i18n="btn_add_sku">+ Add SKU</button>
     </form>
 
+    <div class="quadrant-box"><svg id="quadrantSvg" viewBox="0 0 260 150"></svg><div style="font-size:0.8rem;color:var(--text-soft);"><strong style="color:var(--cyan);">2D Risk Exposure Quadrant (Vendor Risk vs Profit-at-Risk)</strong><p style="margin:6px 0 0;color:var(--muted);font-size:0.76rem;">Bubble radius scales with allocated capital. Bottom-left represents low-risk core assets; top-right flags compounded supplier & volatility exposure.</p></div></div>
     <div class="table-scroll">
       <table>
         <thead>
@@ -246,6 +248,7 @@
         <button class="btn-sm" onclick="verifyChain(false)" data-i18n="btn_verify">✓ Verify SHA-256 Chain</button>
       </div>
     </div>
+    <div class="quadrant-box"><svg id="quadrantSvg" viewBox="0 0 260 150"></svg><div style="font-size:0.8rem;color:var(--text-soft);"><strong style="color:var(--cyan);">2D Risk Exposure Quadrant (Vendor Risk vs Profit-at-Risk)</strong><p style="margin:6px 0 0;color:var(--muted);font-size:0.76rem;">Bubble radius scales with allocated capital. Bottom-left represents low-risk core assets; top-right flags compounded supplier & volatility exposure.</p></div></div>
     <div class="table-scroll">
       <table>
         <thead>
