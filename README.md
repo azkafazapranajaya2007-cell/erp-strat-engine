@@ -4,7 +4,7 @@
 
 [![Architecture diagram of azkafazapranajaya2007-cell/erp-strat-engine](https://gitdiagram.com/azkafazapranajaya2007-cell/erp-strat-engine/diagram.png)](https://gitdiagram.com/azkafazapranajaya2007-cell/erp-strat-engine?utm_source=readme&utm_medium=picture)
 
-**Tier-5 Autonomous Strategic Intelligence & Polyglot Control Tower (`v1.9.0`)** operating above the closed-loop 4-tier ERP ecosystem (`procure-match` -> `margin-pulse` -> `finflow-ledger` -> `erp-command-center`) via zero-dependency multi-objective optimization, 100x Monte Carlo Digital Twin stress-testing, SHA-256 cryptographic audit chaining, Go Edge telemetry ingestion, and adaptive floor-price governance.
+**Tier-5 Autonomous Strategic Intelligence & Polyglot Control Tower (`v2.0.0`)** operating above the closed-loop 4-tier ERP ecosystem (`procure-match` -> `margin-pulse` -> `finflow-ledger` -> `erp-command-center`) via zero-dependency multi-objective optimization, 100x Monte Carlo Digital Twin stress-testing, two-way SQLite SHA-256 audit chaining, Go Edge telemetry ingestion, and adaptive floor-price governance.
 
 ## Architecture Overview
 
@@ -32,23 +32,23 @@
                                         v
     +-----------------------------------------------------------------------+
     |  Zero-Dependency Control Tower (app/server.py :8080) & Cockpit UI     |
-    |  Live Bridge -> erp-command-center | Ctrl+K Palette | Multi-Currency  |
+    |  2-Way SQLite Sync <-> erp-command-center | Ctrl+K | Multi-Currency   |
     +-----------------------------------------------------------------------+
 
-## Core Engineering & Polyglot Capabilities (`v1.9.0`)
+## Core Engineering & Polyglot Capabilities (`v2.0.0`)
 
 1. **Multi-Objective Capital Allocation Solver (`app/engine/optimizer.py`)**:
    - Zero-dependency bounded marginal-utility integer solver optimizing cross-SKU working capital allocation under `finflow-ledger` budget ceilings.
    - Penalizes nominal margins by `procure-match` vendor variance risk and `margin-pulse` Profit-at-Risk (VaR), while locking `RED`-zone SKUs unless explicitly overridden by `CONTROLLER`.
 2. **What-If Digital Twin & 100x Monte Carlo Stress Radar (`app/engine/digital_twin.py` & `docs/assets/app.js`)**:
    - Executes isolated 6-month stress scenarios (compounding raw material cost inflation, vendor reliability drift, VaR escalation, and crisis budget haircuts) alongside 100-run stochastic Monte Carlo confidence intervals (`P10`, `P50`, `P90`).
-3. **Cryptographic Hash-Chained Audit Ledger & SQL Warehouse (`app/engine/audit_ledger.py` & `sql/schema_and_analytics.sql`)**:
-   - Append-only, tamper-evident SHA-256 hash chain (`prev_hash -> entry_hash`) sealing both financial metrics and executive human decision rationales, protected at the database layer by SQLite `BEFORE UPDATE` / `BEFORE DELETE` immutability triggers and BI analytical views (`v_sku_risk_exposure`).
+3. **Two-Way Cryptographic Audit Ledger & SQL Warehouse (`app/engine/audit_ledger.py` & `sql/schema_and_analytics.sql`)**:
+   - Append-only, tamper-evident SHA-256 hash chain (`prev_hash -> entry_hash`) with bidirectional SQLite warehouse synchronization, enforced at the database layer by `BEFORE UPDATE` / `BEFORE DELETE` immutability triggers and BI analytical views (`v_sku_risk_exposure`).
 4. **Adaptive Pricing Policy Agent (`app/engine/pricing_agent.py`)**:
    - Computes dynamic, risk-adjusted SKU floor prices (`RAISE_TO_FLOOR`, `CAPPED_STEP_HIKE`, `HOLD_ABOVE_FLOOR`) incorporating a `strictness_score` learned directly from historical `CONTROLLER` approval patterns in the SHA-256 ledger.
 5. **Polyglot Edge & Command-Center Live Bridge (`edge/gateway.go` & `app/server.py`)**:
    - **Go Industrial Telemetry Cluster (`edge/gateway.go`)**: Multi-node concurrent worker collecting industrial inflation and vendor drift signals on port `:8090`.
-   - **Zero-Dependency Bridge Server (`app/server.py`)**: Serves the executive cockpit on `:8080`, persists sealed blocks into SQLite (`data/erp_warehouse.db`), and dispatches live strategic posture events to `erp-command-center`.
+   - **Zero-Dependency Bridge Server (`app/server.py`)**: Serves the executive cockpit on `:8080`, synchronizes sealed blocks with SQLite (`data/erp_warehouse.db`), and dispatches live strategic posture events to `erp-command-center`.
 
 ## Verification & Polyglot Coverage
 
@@ -60,11 +60,12 @@ Verified via `./scripts/ops_doctor.sh` and `python3 -m unittest discover -s test
 | `tests/test_digital_twin.py` | `app/engine/digital_twin.py` | Zero-mutation isolation, multi-month inflation shock, guardrail downgrades & breach detection | `2 / 2 OK` |
 | `tests/test_audit_ledger.py` | `app/engine/audit_ledger.py` | Genesis-to-head SHA-256 linking, SQLite payload tampering & sequence deletion detection | `3 / 3 OK` |
 | `tests/test_pricing_and_orchestrator.py` | `pricing_agent.py` & `orchestrator.py` | Ledger-driven strictness learning, RBAC commit enforcement, end-to-end closed-loop seal | `4 / 4 OK` |
-| `scripts/ops_doctor.sh` | `app/server.py`, `sql/`, `edge/` | SQLite immutability triggers, Go telemetry vet, modular frontend asset integrity | `PASS` |
+| `tests/test_server_bridge.py` | `app/server.py` | Two-way SQLite state API, RBAC `403` enforcement, SHA-256 seal & `erp-command-center` bridge | `3 / 3 OK` |
+| `scripts/ops_doctor.sh` | `sql/`, `edge/`, `frontend/` | SQLite immutability triggers, Go telemetry vet, modular frontend asset integrity | `PASS` |
 
 ## Quickstart
 
-### 1. Polyglot Diagnostics & Engine Verification
+### 1. Polyglot Diagnostics & Full Test Suite (17 Tests)
 
     ./scripts/ops_doctor.sh
     python3 -m unittest discover -s tests -v
@@ -79,4 +80,4 @@ Verified via `./scripts/ops_doctor.sh` and `python3 -m unittest discover -s test
 
 ### 4. RBAC Governance Roles
 - `op-demo-2026` (`OPERATOR`): Authorized to run pricing simulations, capital optimization, 100x Monte Carlo stress tests, and Digital Twin projections (`commit: false`).
-- `ctrl-exec-2026` (`CONTROLLER`): Full clearance to override `RED` guardrails, seal executive rationales into the SHA-256 ledger, and dispatch events to `erp-command-center` (`commit: true`).
+- `ctrl-exec-2026` (`CONTROLLER`): Full clearance to override `RED` guardrails, seal executive rationales into the two-way SQLite SHA-256 ledger, and dispatch events to `erp-command-center` (`commit: true`).
