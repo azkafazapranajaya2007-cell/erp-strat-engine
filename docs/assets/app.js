@@ -1,3 +1,19 @@
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseLocaleFloat(val, fallback = 0) {
+  const normalized = String(val ?? "").trim().replace(",", ".");
+  const num = parseFloat(normalized);
+  return Number.isFinite(num) ? num : fallback;
+}
+
 const STORAGE_KEY = "erp_strat_engine_v160_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
@@ -458,7 +474,7 @@ function addCustomSku(e) {
     unit_cost: parseFloat(document.getElementById("newCost").value) / rate,
     expected_unit_margin: parseFloat(document.getElementById("newMargin").value) / rate,
     vendor_risk_index: parseFloat(document.getElementById("newVRisk").value),
-    var_ratio: parseFloat(document.getElementById("newVar").value),
+    var_ratio: Math.min(1, Math.max(0, parseLocaleFloat(document.getElementById("newVar").value, 0.20))),
     guardrail_zone: document.getElementById("newZone").value,
     min_qty: 1,
     max_qty: 15
@@ -706,10 +722,10 @@ function renderDistributionBar(allocations, budget, unallocated) {
   if (!allocations.length || budget <= 0) { bar.innerHTML = ""; leg.innerHTML = ""; return; }
   bar.innerHTML = allocations.map((a, idx) => {
     const pct = (a.cap / budget) * 100;
-    return `<div class="cap-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${a.sku_id}: ${fmtMoney(a.cap)} (${pct.toFixed(1)}%)"></div>`;
+    return `<div class="cap-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${escapeHtml(a.sku_id)}: ${fmtMoney(a.cap)} (${pct.toFixed(1)}%)"></div>`;
   }).join("");
   leg.innerHTML = allocations.map((a, idx) => `
-    <span><i class="swatch" style="background:${PALETTE[idx % PALETTE.length]}"></i>${a.sku_id} (${((a.cap / budget) * 100).toFixed(0)}%)</span>
+    <span><i class="swatch" style="background:${PALETTE[idx % PALETTE.length]}"></i>${escapeHtml(a.sku_id)} (${((a.cap / budget) * 100).toFixed(0)}%)</span>
   `).join("");
 }
 
@@ -727,24 +743,24 @@ function renderSkuTable(allocations) {
   }
   tbody.innerHTML = allocations.map(a => `
     <tr>
-      <td><strong>${a.sku_id}</strong><br><span style="color:var(--muted);font-size:0.75rem">${a.sku_name}</span></td>
-      <td><button class="badge ${a.guardrail_zone}" onclick="cycleSkuZone('${a.sku_id}')">${a.guardrail_zone} ↻</button></td>
+      <td><strong>${escapeHtml(a.sku_id)}</strong><br><span style="color:var(--muted);font-size:0.75rem">${escapeHtml(a.sku_name)}</span></td>
+      <td><button class="badge ${a.guardrail_zone}" onclick="cycleSkuZone('${escapeHtml(a.sku_id)}')">${a.guardrail_zone} ↻</button></td>
       <td class="mono">${fmtMoney(a.unit_cost)}</td>
       <td class="mono">${fmtMoney(a.basePrice)}</td>
       <td class="mono" style="color:var(--cyan);font-weight:700;">${fmtMoney(a.effPrice)}</td>
       <td><span class="badge ${policyBadgeClass(a.policyAction)}">${a.policyAction}</span></td>
       <td>
         <div class="stepper">
-          <button class="step-btn" onclick="adjustMinQty('${a.sku_id}', -1)">−</button>
+          <button class="step-btn" onclick="adjustMinQty('${escapeHtml(a.sku_id)}', -1)">−</button>
           <span class="mono">${a.min_qty}</span>
-          <button class="step-btn" onclick="adjustMinQty('${a.sku_id}', 1)">+</button>
+          <button class="step-btn" onclick="adjustMinQty('${escapeHtml(a.sku_id)}', 1)">+</button>
         </div>
       </td>
       <td><strong>${a.qty}</strong></td>
       <td class="mono">${fmtMoney(a.cap)}</td>
       <td class="mono">${a.u.toFixed(4)}</td>
       <td class="mono">${a.constraint}</td>
-      <td><button class="btn-danger btn-sm" onclick="removeSku('${a.sku_id}')">✕</button></td>
+      <td><button class="btn-danger btn-sm" onclick="removeSku('${escapeHtml(a.sku_id)}')">✕</button></td>
     </tr>
   `).join("");
 }
@@ -958,7 +974,7 @@ function exportReport(fmt) {
     data = [
       ["SKU_ID", "Name", "Zone", `Cost_${curr}`, `Floor_Price_${curr}`, "Policy", "Qty", `Capital_${curr}`, "Utility_Per_Dollar", "Constraint"].join(","),
       ...r.opt.allocations.map(a => [
-        a.sku_id, `"${a.sku_name}"`, a.guardrail_zone,
+        a.sku_id, `"${escapeHtml(a.sku_name)}"`, a.guardrail_zone,
         (a.unit_cost * rate).toFixed(2), (a.effPrice * rate).toFixed(2),
         a.policyAction, a.qty, (a.cap * rate).toFixed(2), a.u.toFixed(4), a.constraint
       ].join(","))
@@ -977,7 +993,7 @@ function exportReport(fmt) {
       ``,
       `| SKU | Zone | Cost | Floor Price | Policy | Qty | Capital | Constraint |`,
       `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`,
-      ...r.opt.allocations.map(a => `| ${a.sku_id} | ${a.guardrail_zone} | ${fmtMoney(a.unit_cost)} | ${fmtMoney(a.effPrice)} | ${a.policyAction} | ${a.qty} | ${fmtMoney(a.cap)} | ${a.constraint} |`)
+      ...r.opt.allocations.map(a => `| ${escapeHtml(a.sku_id)} | ${a.guardrail_zone} | ${fmtMoney(a.unit_cost)} | ${fmtMoney(a.effPrice)} | ${a.policyAction} | ${a.qty} | ${fmtMoney(a.cap)} | ${a.constraint} |`)
     ].join("\n");
   }
   const a = document.createElement("a");
@@ -1024,6 +1040,7 @@ function importPortfolioJson(event) {
 
 async function factoryReset() {
   localStorage.removeItem(STORAGE_KEY);
+  if (backendOnline) { fetch(`${LOCAL_API_BASE}/api/v1/reset`, { method: 'POST' }).catch(() => {}); }
   portfolio = DEFAULT_SKUS.map(s => ({ ...s }));
   auditChain = [];
   corruptedSeq = null;
@@ -1199,7 +1216,7 @@ function renderRiskQuadrant(allocations) {
     const r = Math.max(5, Math.min(14, 4 + Math.sqrt(a.cap || 0) * 0.25));
     const col = a.guardrail_zone === "RED" ? "#f43f5e" : (a.guardrail_zone === "YELLOW" ? "#f59e0b" : "#10b981");
     dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.75" stroke="#f8fafc" stroke-width="1.2">
-      <title>${a.sku_id}: Vendor Risk ${a.vendor_risk_index}, VaR ${a.var_ratio}, Cap ${fmtMoney(a.cap)}</title>
+      <title>${escapeHtml(a.sku_id)}: Vendor Risk ${a.vendor_risk_index}, VaR ${a.var_ratio}, Cap ${fmtMoney(a.cap)}</title>
     </circle>
     <text x="${cx.toFixed(1)}" y="${(cy - r - 3).toFixed(1)}" fill="#cbd5e1" font-size="8.5" text-anchor="middle">${a.sku_id.split('-').pop()}</text>`;
   });

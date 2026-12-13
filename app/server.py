@@ -23,8 +23,10 @@ GENESIS_HASH = "0" * 64
 
 def get_db() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), timeout=10.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout=5000;")
     return conn
 
 
@@ -198,6 +200,16 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/v1/reset":
+            try:
+                if DB_PATH.exists():
+                    DB_PATH.unlink()
+                init_db()
+                self._send_json(HTTPStatus.OK, {"status": "WAREHOUSE_RESET"})
+            except Exception as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"detail": str(exc)})
+            return
+
         if path == "/api/v1/skus/sync":
             try:
                 length = int(self.headers.get("Content-Length", "0"))
