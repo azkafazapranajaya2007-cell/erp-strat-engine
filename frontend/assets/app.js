@@ -1106,5 +1106,35 @@ async function pushToBackendBridge(role, rationale, payloadObj) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  probeBackendWarehouse();
+  syncFromBackendWarehouse();
 });
+
+
+async function syncFromBackendWarehouse() {
+  try {
+    const hRes = await fetch(`${LOCAL_API_BASE}/api/v1/health`, { signal: AbortSignal.timeout(900) });
+    if (!hRes.ok) return;
+    backendOnline = true;
+    const chip = document.getElementById("modeChip");
+    if (chip) chip.textContent = "SQLITE 2-WAY + CC BRIDGE";
+
+    const sRes = await fetch(`${LOCAL_API_BASE}/api/v1/state`, { signal: AbortSignal.timeout(1200) });
+    if (!sRes.ok) return;
+    const data = await sRes.json();
+    if (Array.isArray(data.ledger) && data.ledger.length > 0) {
+      auditChain = data.ledger.map(r => ({
+        seq: r.seq_id,
+        ts: r.committed_at_utc,
+        role: r.actor_role,
+        rationale: r.human_rationale,
+        payloadStr: r.payload_json,
+        prevHash: r.prev_hash_sha256,
+        entryHash: r.entry_hash_sha256
+      }));
+      saveLocalState();
+      await verifyChain(true);
+    }
+  } catch (e) {
+    backendOnline = false;
+  }
+}
