@@ -1,0 +1,9 @@
+{
+  "name": "ERP Strat Engine — Tier-5 Control Tower",
+  "short_name": "StratEngine T5",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "description": "Tier-5 Strategic Intelligence, Multi-Objective Capital Solver, Digital Twin & SHA-256 Audit Ledger"
+}
