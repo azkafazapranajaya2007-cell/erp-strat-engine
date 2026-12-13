@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0b0f19" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v1.4.0 — Global Strategic Command</title>
+  <title>ERP Strat Engine v1.5.0 — Human-Centric Strategic Companion</title>
   <style>
     :root {
-      --bg: #0b0f19;
+      --bg: #0a0e17;
       --surface: #111827;
-      --surface-2: #172033;
+      --surface-2: #161f33;
       --surface-3: #1e293b;
       --border: #243147;
       --border-glow: rgba(56, 189, 248, 0.35);
-      --text: #f1f5f9;
+      --aura-1: rgba(56, 189, 248, 0.12);
+      --aura-2: rgba(16, 185, 129, 0.08);
+      --text: #f8fafc;
       --text-soft: #cbd5e1;
       --muted: #8b9bb4;
       --cyan: #38bdf8;
@@ -22,53 +24,81 @@
       --emerald: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
-      --radius: 14px;
+      --radius: 15px;
     }
+    body.mood-caution {
+      --aura-1: rgba(245, 158, 11, 0.13);
+      --aura-2: rgba(56, 189, 248, 0.08);
+      --border-glow: rgba(245, 158, 11, 0.40);
+    }
+    body.mood-alert {
+      --aura-1: rgba(244, 63, 94, 0.16);
+      --aura-2: rgba(245, 158, 11, 0.09);
+      --border-glow: rgba(244, 63, 94, 0.50);
+    }
+
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
       margin: 0;
       background:
-        radial-gradient(1200px circle at 80% -15%, rgba(56, 189, 248, 0.11), transparent 55%),
-        radial-gradient(950px circle at 15% 5%, rgba(129, 140, 248, 0.09), transparent 50%),
+        radial-gradient(1300px circle at 82% -12%, var(--aura-1), transparent 58%),
+        radial-gradient(1000px circle at 12% 8%, var(--aura-2), transparent 52%),
         var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      transition: background 0.6s ease;
     }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    @keyframes sealGlow {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      100% { box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+    }
+    .seal-flash { animation: sealGlow 0.9s ease-out; }
 
     /* Full-Bleed Sticky Glass Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 15, 25, 0.90);
-      backdrop-filter: blur(14px);
+      background: rgba(10, 14, 23, 0.88);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
       width: 100%; max-width: none; padding: 12px 24px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .status-orb { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); flex-shrink: 0; }
-    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+    .orb-wrap { position: relative; width: 12px; height: 12px; display: flex; align-items: center; justify-content: center; }
+    .status-orb { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); z-index: 2; }
+    .status-ring { position: absolute; inset: 0; border-radius: 50%; background: var(--emerald); animation: pulseRing 2.4s infinite; }
+    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.015em; }
     .pill { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid var(--border-glow); }
-    .fx-pill { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); cursor: pointer; }
+    .fx-pill { font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); cursor: pointer; transition: transform 0.15s ease; }
+    .fx-pill:hover { transform: translateY(-1px); }
 
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"], input[type="number"] {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       padding: 8px 11px; border-radius: 9px; font-size: 0.82rem; outline: none; width: 100%;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .actions select { width: auto; }
-    select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15); }
+    select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
 
     button {
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       padding: 8px 13px; border-radius: 9px; font-size: 0.81rem; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: all 0.15s ease; white-space: nowrap;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap;
     }
     button:hover:not(:disabled) { border-color: var(--cyan); background: var(--surface-3); transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: scale(0.98); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: rgba(56, 189, 248, 0.55); }
     .btn-commit { background: linear-gradient(135deg, #059669, #0d9488); border-color: rgba(16, 185, 129, 0.55); }
@@ -78,20 +108,34 @@
     .btn-preset.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
 
     /* Full-Bleed Container */
-    .wrap { width: 100%; max-width: none; padding: 20px 24px 60px; }
+    .wrap { width: 100%; max-width: none; padding: 20px 24px 64px; }
 
-    /* Auto-Briefing Card */
-    .brief-card {
-      background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(23, 32, 51, 0.96));
+    /* Human-Centric Co-Pilot Companion Card */
+    .companion-card {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(22, 31, 51, 0.96));
       border: 1px solid var(--border-glow);
-      border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.4s ease;
     }
-    .brief-card.danger { border-color: rgba(244, 63, 94, 0.7); background: rgba(244, 63, 94, 0.14); }
-    .brief-main { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 260px; }
-    .brief-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
-    .brief-card.danger .brief-tag { color: #fda4af; }
-    .brief-text { font-size: 0.88rem; color: var(--text-soft); }
+    .companion-card.danger { border-color: rgba(244, 63, 94, 0.75); background: rgba(244, 63, 94, 0.12); }
+    .companion-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .companion-voice { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 280px; }
+    .greeting-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .greeting-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .mood-badge { font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .mood-badge.caution { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .mood-badge.alert { background: rgba(244, 63, 94, 0.18); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+    .narrative-text { font-size: 0.89rem; color: var(--text-soft); line-height: 1.6; }
+
+    /* Human Rationale Seal Bar */
+    .rationale-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .rationale-bar label { font-size: 0.76rem; font-weight: 600; color: var(--cyan); white-space: nowrap; }
+    .rationale-bar input { flex: 1; min-width: 240px; background: rgba(10, 14, 23, 0.65); }
 
     /* KPI Strip */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
@@ -101,8 +145,10 @@
     .kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px 18px; position: relative; overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--indigo)); opacity: 0.75; }
+    .kpi:hover { transform: translateY(-2px); border-color: var(--border-glow); }
+    .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--indigo)); opacity: 0.8; }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     .kpi-num { font-size: 1.65rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.02em; }
     .kpi-foot { font-size: 0.78rem; color: var(--muted); }
@@ -111,7 +157,12 @@
     .workspace { display: grid; grid-template-columns: 390px 1fr; gap: 20px; margin-bottom: 20px; align-items: stretch; }
     @media (max-width: 1040px) { .workspace { grid-template-columns: 1fr; } }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; display: flex; flex-direction: column;
+      transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.24); }
     .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
     .card-head h2 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--text); }
     .chip { font-family: monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border); }
@@ -123,13 +174,13 @@
     input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; }
     .toggle-box {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; color: var(--text-soft); margin-top: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; color: var(--text-soft); margin-top: 6px; cursor: pointer;
     }
 
     .cap-bar-wrap { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
     .cap-bar-title { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
     .cap-bar { height: 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: flex; }
-    .cap-seg { height: 100%; transition: width 0.25s ease; }
+    .cap-seg { height: 100%; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
     .cap-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.74rem; color: var(--text-soft); }
     .cap-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
@@ -142,7 +193,8 @@
     .month-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
     @media (max-width: 720px) { .month-strip { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 440px) { .month-strip { grid-template-columns: repeat(2, 1fr); } }
-    .m-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; }
+    .m-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; transition: transform 0.15s ease; }
+    .m-tile:hover { transform: translateY(-2px); border-color: var(--border-glow); }
     .m-tile.breach { border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.1); }
     .m-head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
     .m-val { font-size: 0.94rem; font-weight: 700; margin: 3px 0; }
@@ -166,6 +218,7 @@
     th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
     tr:hover td { background: rgba(30, 41, 59, 0.45); }
     .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .rationale-cell { max-width: 260px; white-space: normal; font-size: 0.78rem; color: var(--text-soft); font-style: italic; }
 
     .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; display: inline-block; }
     .GREEN { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
@@ -183,7 +236,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border-glow); border-radius: 16px;
-      width: 100%; max-width: 540px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      width: 100%; max-width: 560px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
     .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--text); }
@@ -198,10 +251,13 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="status-orb" id="orbStatus"></div>
+      <div class="orb-wrap">
+        <div class="status-ring" id="orbRing"></div>
+        <div class="status-orb" id="orbStatus"></div>
+      </div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">TIER-5 v1.4.0 • GLOBAL</span>
-      <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Click to configure currency & FX rate">USD • 1.00</span>
+      <span class="pill">TIER-5 v1.5.0 • COMPANION</span>
+      <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Click to configure profile, language & FX rate">USD • 1.00</span>
     </div>
     <div class="actions">
       <select id="rbacRole" onchange="onRoleChange()">
@@ -219,14 +275,25 @@
 </header>
 
 <main class="wrap">
-  <section class="brief-card" id="briefCard">
-    <div class="brief-main">
-      <span class="brief-tag" id="briefTag">STRATEGIC INTELLIGENCE BRIEFING</span>
-      <span class="brief-text" id="briefText">Initializing closed-loop Tier-5 engines...</span>
+  <!-- Empathetic Human Co-Pilot & Executive Rationale -->
+  <section class="companion-card" id="briefCard">
+    <div class="companion-top">
+      <div class="companion-voice">
+        <div class="greeting-line">
+          <span class="greeting-title" id="greetingTitle">Good evening, Az — Strategic Co-Pilot Online</span>
+          <span class="mood-badge" id="moodBadge">CALM & RESILIENT</span>
+        </div>
+        <span class="narrative-text" id="briefText">Calibrating portfolio guardrails and scanning 6-month liquidity horizons...</span>
+      </div>
+      <span class="chip" id="modeChip">READY</span>
     </div>
-    <span class="chip" id="modeChip">READY</span>
+    <div class="rationale-bar">
+      <label for="humanRationale" data-i18n="lbl_rationale">✍ Executive Rationale (Human Context sealed into SHA-256):</label>
+      <input type="text" id="humanRationale" placeholder="e.g., Prioritizing optical sensors ahead of Q3 supplier lead-time spike..." />
+    </div>
   </section>
 
+  <!-- KPI Strip -->
   <section class="kpi-grid">
     <div class="kpi">
       <div class="kpi-top"><span data-i18n="kpi_cap_title">Working Capital Deployed</span><span>MOD 1</span></div>
@@ -250,8 +317,8 @@
     </div>
   </section>
 
+  <!-- Dual Column Workspace -->
   <section class="workspace">
-    <!-- Left Column: Presets + Sliders + Distribution Bar -->
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="panel_controls_title">Solver & Stress Controls</h2>
@@ -305,7 +372,6 @@
       </div>
     </div>
 
-    <!-- Right Column: 6-Month Digital Twin Chart + Monthly Diagnostic Tiles -->
     <div class="card">
       <div class="card-head">
         <h2 data-i18n="panel_twin_title">What-If Digital Twin — 6-Month Margin & Liquidity Trajectory</h2>
@@ -383,7 +449,7 @@
             <th data-i18n="th_policy">Policy Action</th>
             <th data-i18n="th_qty">Qty</th>
             <th data-i18n="th_cap">Allocated Capital</th>
-            <th data-i18n="th_util">Utility / Unit</th>
+            <th data-i18n="th_util">Utility / Cost</th>
             <th data-i18n="th_const">Constraint</th>
             <th data-i18n="th_rem">Remove</th>
           </tr>
@@ -393,8 +459,8 @@
     </div>
   </section>
 
-  <!-- Cryptographic Audit Ledger -->
-  <section class="card">
+  <!-- Cryptographic Audit Ledger with Human Decision Rationale -->
+  <section class="card" id="ledgerCard">
     <div class="card-head">
       <h2 data-i18n="panel_ledger_title">Cryptographic Hash-Chained Audit Ledger (SHA-256)</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -409,8 +475,8 @@
             <th>Seq</th>
             <th data-i18n="th_time">Timestamp (UTC)</th>
             <th data-i18n="th_role">Role</th>
-            <th data-i18n="th_event">Event</th>
-            <th data-i18n="th_payload">Sealed Decision Payload</th>
+            <th data-i18n="th_rationale">Human Rationale</th>
+            <th data-i18n="th_payload">Sealed Metrics</th>
             <th>Prev Hash</th>
             <th>Entry SHA-256 Hash</th>
           </tr>
@@ -421,12 +487,17 @@
   </section>
 </main>
 
-<!-- Settings Modal: Multi-Currency + Live FX + Multi-Language -->
+<!-- Settings Modal: Identity + Multi-Currency + Live FX + Multi-Language -->
 <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
   <div class="modal">
     <div class="modal-head">
-      <h3 data-i18n="modal_title">⚙ Global Localization & Multi-Currency Settings</h3>
+      <h3 data-i18n="modal_title">⚙ Companion Profile, Language & Multi-Currency</h3>
       <button class="btn-sm" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="field-grp" style="margin-bottom:14px;">
+      <label for="setUserName" data-i18n="set_name_lbl">Decision Maker Name (Co-Pilot Greeting)</label>
+      <input type="text" id="setUserName" placeholder="Az" oninput="onNameChanged()" />
     </div>
 
     <div class="modal-grid">
@@ -473,7 +544,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = "erp_strat_engine_v140_state";
+const STORAGE_KEY = "erp_strat_engine_v150_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
 
@@ -489,6 +560,7 @@ const CURRENCY_META = {
 const I18N = {
   en: {
     btn_sim: "▶ Simulate", btn_seal: "🔒 Seal SHA-256", btn_settings: "⚙ Settings", btn_reset: "↺ Reset",
+    lbl_rationale: "✍ Executive Rationale (Human Context sealed into SHA-256):",
     kpi_cap_title: "Working Capital Deployed", kpi_margin_title: "Calibrated Monthly Margin",
     kpi_twin_title: "6M Twin Survival Score", kpi_ledger_title: "SHA-256 Audit Chain",
     panel_controls_title: "Solver & Stress Controls", chip_live: "LIVE ENGINE",
@@ -506,14 +578,16 @@ const I18N = {
     th_cap: "Allocated Capital", th_util: "Utility / Cost", th_const: "Constraint", th_rem: "Remove",
     panel_ledger_title: "Cryptographic Hash-Chained Audit Ledger (SHA-256)",
     btn_tamper: "⚠ Simulate SQLite Tamper", btn_verify: "✓ Verify SHA-256 Chain",
-    th_time: "Timestamp (UTC)", th_role: "Role", th_event: "Event", th_payload: "Sealed Decision Payload",
-    modal_title: "⚙ Global Localization & Multi-Currency Settings",
+    th_time: "Timestamp (UTC)", th_role: "Role", th_rationale: "Human Rationale", th_payload: "Sealed Metrics",
+    modal_title: "⚙ Companion Profile, Language & Multi-Currency",
+    set_name_lbl: "Decision Maker Name (Co-Pilot Greeting)",
     set_lang_lbl: "Interface Language", set_curr_lbl: "Display Currency",
     fx_rate_title: "Exchange Rate (1 USD → Selected Currency)", fx_custom_lbl: "Active Conversion Rate (Editable Override)",
-    btn_done: "✓ Apply & Close", brief_tag: "STRATEGIC INTELLIGENCE BRIEFING"
+    btn_done: "✓ Apply & Close"
   },
   id: {
     btn_sim: "▶ Simulasi", btn_seal: "🔒 Segel SHA-256", btn_settings: "⚙ Pengaturan", btn_reset: "↺ Reset",
+    lbl_rationale: "✍ Alasan Eksekutif (Konteks Manusia ikut disegel ke SHA-256):",
     kpi_cap_title: "Modal Kerja Teralokasi", kpi_margin_title: "Margin Bulanan Terkalibrasi",
     kpi_twin_title: "Skor Ketahanan Twin 6B", kpi_ledger_title: "Rantai Audit SHA-256",
     panel_controls_title: "Kontrol Solver & Simulasi Krisis", chip_live: "MESIN AKTIF",
@@ -531,14 +605,16 @@ const I18N = {
     th_cap: "Modal Teralokasi", th_util: "Utilitas / Biaya", th_const: "Kendala Batas", th_rem: "Hapus",
     panel_ledger_title: "Buku Besar Audit Kriptografi Berantai (SHA-256)",
     btn_tamper: "⚠ Simulasi Manipulasi SQLite", btn_verify: "✓ Verifikasi Rantai SHA-256",
-    th_time: "Waktu (UTC)", th_role: "Peran", th_event: "Peristiwa", th_payload: "Payload Keputusan Tersegel",
-    modal_title: "⚙ Pengaturan Bahasa & Multi-Mata Uang Global",
+    th_time: "Waktu (UTC)", th_role: "Peran", th_rationale: "Pertimbangan Manusia", th_payload: "Metrik Tersegel",
+    modal_title: "⚙ Profil Co-Pilot, Bahasa & Multi-Mata Uang",
+    set_name_lbl: "Nama Pengambil Keputusan (Sapaan Co-Pilot)",
     set_lang_lbl: "Bahasa Antarmuka", set_curr_lbl: "Mata Uang Tampilan",
     fx_rate_title: "Kurs Tukar (1 USD → Mata Uang Terpilih)", fx_custom_lbl: "Nilai Kurs Aktif (Dapat Diedit Manual)",
-    btn_done: "✓ Terapkan & Tutup", brief_tag: "RINGKASAN INTELIJEN STRATEGIS"
+    btn_done: "✓ Terapkan & Tutup"
   },
   ja: {
     btn_sim: "▶ シミュレーション", btn_seal: "🔒 SHA-256 確定", btn_settings: "⚙ 設定", btn_reset: "↺ リセット",
+    lbl_rationale: "✍ 意思決定の背景メモ（人間の判断理由をSHA-256に封印）:",
     kpi_cap_title: "配分済み運転資本", kpi_margin_title: "最適化月次マージン",
     kpi_twin_title: "6ヶ月耐久スコア", kpi_ledger_title: "SHA-256 監査チェーン",
     panel_controls_title: "ソルバー・ストレス制御", chip_live: "稼働中",
@@ -556,14 +632,16 @@ const I18N = {
     th_cap: "配分資本", th_util: "効用/原価", th_const: "制約条件", th_rem: "削除",
     panel_ledger_title: "暗号化ハッシュチェーン監査台帳 (SHA-256)",
     btn_tamper: "⚠ SQLite改ざんテスト", btn_verify: "✓ SHA-256チェーン検証",
-    th_time: "タイムスタンプ (UTC)", th_role: "権限ロール", th_event: "イベント", th_payload: "封印済み決定ペイロード",
-    modal_title: "⚙ 多言語・多通貨グローバル設定",
+    th_time: "タイムスタンプ (UTC)", th_role: "権限ロール", th_rationale: "意思決定の理由", th_payload: "封印済みメトリクス",
+    modal_title: "⚙ プロフィール・多言語・多通貨グローバル設定",
+    set_name_lbl: "意思決定者名（コパイロットの呼びかけ）",
     set_lang_lbl: "表示言語", set_curr_lbl: "表示通貨",
     fx_rate_title: "為替レート (1 USD → 選択通貨)", fx_custom_lbl: "適用レート (手動上書き可能)",
-    btn_done: "✓ 適用して閉じる", brief_tag: "戦略インテリジェンス要約"
+    btn_done: "✓ 適用して閉じる"
   },
   zh: {
     btn_sim: "▶ 模拟推演", btn_seal: "🔒 SHA-256 签章", btn_settings: "⚙ 全局设置", btn_reset: "↺ 重置",
+    lbl_rationale: "✍ 决策人备注（将人类战略思考一同封装进 SHA-256 账本）:",
     kpi_cap_title: "已配置营运资金", kpi_margin_title: "校准后月度利润",
     kpi_twin_title: "6个月数字孪生生存分", kpi_ledger_title: "SHA-256 审计链",
     panel_controls_title: "求解器与压力测试控制", chip_live: "实时引擎",
@@ -581,11 +659,12 @@ const I18N = {
     th_cap: "分配资金", th_util: "效用/成本", th_const: "约束条件", th_rem: "移除",
     panel_ledger_title: "加密哈希链式审计账本 (SHA-256)",
     btn_tamper: "⚠ 模拟 SQLite 篡改", btn_verify: "✓ 验证 SHA-256 链",
-    th_time: "时间戳 (UTC)", th_role: "角色", th_event: "事件类型", th_payload: "已封装决策数据",
-    modal_title: "⚙ 多语言与多币种汇率设置",
+    th_time: "时间戳 (UTC)", th_role: "角色", th_rationale: "人类决策依据", th_payload: "已封装指标",
+    modal_title: "⚙ 决策者资料、多语言与多币种汇率设置",
+    set_name_lbl: "决策者称呼（智能副驾问候语）",
     set_lang_lbl: "界面语言", set_curr_lbl: "显示货币",
     fx_rate_title: "汇率换算 (1 USD → 所选货币)", fx_custom_lbl: "当前有效汇率 (支持手动修改)",
-    btn_done: "✓ 应用并关闭", brief_tag: "战略智能简报"
+    btn_done: "✓ 应用并关闭"
   }
 };
 
@@ -607,7 +686,9 @@ let portfolio = [];
 let auditChain = [];
 let corruptedSeq = null;
 let lastReport = null;
+let animHandles = {};
 let prefs = {
+  userName: "Az",
   lang: "en",
   currency: "USD",
   rates: { USD: 1.0, IDR: 16250.0, JPY: 154.5, EUR: 0.92, SGD: 1.34, GBP: 0.79 },
@@ -626,6 +707,121 @@ function fmtMoney(usdAmount, compact = false) {
     minimumFractionDigits: compact ? 0 : meta.decimals,
     maximumFractionDigits: compact ? 1 : meta.decimals
   }).format(val);
+}
+
+function animateKpi(elId, targetVal, formatter) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const startVal = Number(el.dataset.cur || 0);
+  if (animHandles[elId]) cancelAnimationFrame(animHandles[elId]);
+  const duration = 320;
+  const t0 = performance.now();
+  function step(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const cur = startVal + (targetVal - startVal) * ease;
+    el.textContent = formatter(cur);
+    if (p < 1) {
+      animHandles[elId] = requestAnimationFrame(step);
+    } else {
+      el.dataset.cur = targetVal;
+      el.textContent = formatter(targetVal);
+    }
+  }
+  animHandles[elId] = requestAnimationFrame(step);
+}
+
+function getTimeGreeting() {
+  const h = new Date().getHours();
+  const name = (prefs.userName || "Az").trim();
+  const lang = prefs.lang || "en";
+  if (lang === "id") {
+    const part = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 19 ? "Selamat sore" : "Selamat malam";
+    return `${part}, ${name} — Co-Pilot Strategis Siap Membantu`;
+  }
+  if (lang === "ja") {
+    const part = h < 11 ? "おはようございます" : h < 18 ? "こんにちは" : "こんばんは";
+    return `${part}、${name}さん — 戦略コパイロット稼働中`;
+  }
+  if (lang === "zh") {
+    const part = h < 11 ? "早上好" : h < 18 ? "下午好" : "晚上好";
+    return `${part}，${name} — 战略智能副驾已就绪`;
+  }
+  const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return `${part}, ${name} — Strategic Co-Pilot Online`;
+}
+
+function buildHumanNarrative({ status, budget, totalCapital, topSku, shock, haircut, survival, firstBreach, repriced }) {
+  const lang = prefs.lang || "en";
+  const utilPct = budget > 0 ? ((totalCapital / budget) * 100).toFixed(1) : "0.0";
+  const topName = topSku ? `${topSku.sku_id} (${fmtMoney(topSku.cap)})` : "N/A";
+  const shockPct = (shock * 100).toFixed(1);
+  const hairPct = (haircut * 100).toFixed(0);
+
+  if (lang === "id") {
+    if (status === "INFEASIBLE_BUDGET") {
+      return `Perhatian: pagu modal (${fmtMoney(budget)}) belum cukup menutup komitmen minimum SKU wajib. Coba naikkan pagu anggaran atau longgarkan batas minimum agar rantai pasok tetap bergerak.`;
+    }
+    if (survival >= 80) {
+      return `Portofolio berada di zona sehat (${survival}/100). Kita mengalokasikan ${fmtMoney(totalCapital)} (${utilPct}%) dengan fokus utama pada ${topName}, dan kalibrasi harga otomatis pada ${repriced} SKU menjaga margin tetap tangguh menghadapi inflasi ${shockPct}%/bulan.`;
+    }
+    if (survival >= 55) {
+      return `Tekanan biaya ${shockPct}%/bulan dan pemotongan anggaran ${hairPct}% mulai menggerus ruang napas di paruh kedua. Skor ketahanan saat ini ${survival}/100—pertimbangkan untuk mengunci kontrak harga ${topName} lebih awal.`;
+    }
+    return `Situasi bertekanan tinggi (${survival}/100): simulasi mendeteksi defisit likuiditas pada Bulan ke-${firstBreach || 1}. Sebaiknya tahan ekspansi SKU berisiko tinggi dan perkuat cadangan kas sebelum krisis memuncak.`;
+  }
+
+  if (lang === "ja") {
+    if (status === "INFEASIBLE_BUDGET") {
+      return `注意：現在の運転資本上限（${fmtMoney(budget)}）では必須SKUの最低発注量を満たせません。上限を引き上げるか最低数量を調整してください。`;
+    }
+    return `運転資本 ${fmtMoney(totalCapital)}（稼働率 ${utilPct}%）を ${topName} 中心に最適配分しました。月次コスト上昇 ${shockPct}%・予算削減 ${hairPct}% のストレス下で6ヶ月耐久スコアは ${survival}/100 です${firstBreach ? `（第${firstBreach}月に流動性不足の兆候）` : "（流動性破綻なし）"}。`;
+  }
+
+  if (lang === "zh") {
+    if (status === "INFEASIBLE_BUDGET") {
+      return `预警：当前营运资金上限（${fmtMoney(budget)}）不足以覆盖强制性最低 SKU 采购承诺，请提高预算上限或下调最小起订量。`;
+    }
+    return `已稳健配置 ${fmtMoney(totalCapital)}（资金利用率 ${utilPct}%），核心仓位集中在 ${topName}。在月度通胀 ${shockPct}% 与预算削减 ${hairPct}% 的压力测试下，6个月生存评分为 ${survival}/100${firstBreach ? `（第 ${firstBreach} 个月出现流动性缺口）` : "（全程零流动性违约）"}。`;
+  }
+
+  if (status === "INFEASIBLE_BUDGET") {
+    return `Heads up: our current working capital ceiling (${fmtMoney(budget)}) falls short of mandatory minimum SKU commitments. Raise the ceiling or relax minimum order floors so operations stay unblocked.`;
+  }
+  if (survival >= 80) {
+    return `We are in a strong, resilient posture (${survival}/100). Deploying ${fmtMoney(totalCapital)} (${utilPct}%) anchored around ${topName}, while floor-calibrating ${repriced} SKU(s) keeps margins insulated against a ${shockPct}%/mo cost shock.`;
+  }
+  if (survival >= 55) {
+    return `Watchful territory (${survival}/100): a ${shockPct}%/mo cost drift paired with a ${hairPct}% crisis haircut gradually compresses margins by Month 4. Locking supplier terms on ${topName} early would give us welcome breathing room.`;
+  }
+  return `High-pressure alert (${survival}/100): our 6-month digital twin flags a liquidity breach by Month ${firstBreach || 1}. I recommend preserving cash buffer and keeping RED-zone SKUs locked until cost volatility cools down.`;
+}
+
+function updateMoodAtmosphere(survival, isInfeasible) {
+  const body = document.body;
+  const badge = document.getElementById("moodBadge");
+  const orb = document.getElementById("orbStatus");
+  const ring = document.getElementById("orbRing");
+  body.classList.remove("mood-caution", "mood-alert");
+  badge.classList.remove("caution", "alert");
+
+  if (isInfeasible || survival < 55 || corruptedSeq) {
+    body.classList.add("mood-alert");
+    badge.classList.add("alert");
+    badge.textContent = "HIGH-PRESSURE ALERT";
+    orb.style.background = "var(--rose)"; orb.style.boxShadow = "0 0 12px var(--rose)";
+    ring.style.background = "var(--rose)";
+  } else if (survival < 80) {
+    body.classList.add("mood-caution");
+    badge.classList.add("caution");
+    badge.textContent = "WATCHFUL CAUTION";
+    orb.style.background = "var(--amber)"; orb.style.boxShadow = "0 0 12px var(--amber)";
+    ring.style.background = "var(--amber)";
+  } else {
+    badge.textContent = "CALM & RESILIENT";
+    orb.style.background = "var(--emerald)"; orb.style.boxShadow = "0 0 12px var(--emerald)";
+    ring.style.background = "var(--emerald)";
+  }
 }
 
 function activeRate() {
@@ -667,7 +863,7 @@ function applyTranslations() {
   document.getElementById("btnCommit").textContent = dict.btn_seal;
   document.getElementById("btnSettings").textContent = dict.btn_settings;
   document.getElementById("btnReset").textContent = dict.btn_reset;
-  document.getElementById("briefTag").textContent = dict.brief_tag;
+  document.getElementById("greetingTitle").textContent = getTimeGreeting();
 
   const curr = prefs.currency;
   document.getElementById("lblFormCost").textContent = `Unit Cost (${curr})`;
@@ -676,6 +872,7 @@ function applyTranslations() {
 }
 
 function openSettings() {
+  document.getElementById("setUserName").value = prefs.userName || "Az";
   document.getElementById("setLang").value = prefs.lang;
   document.getElementById("setCurrency").value = prefs.currency;
   document.getElementById("setCustomRate").value = activeRate();
@@ -684,6 +881,12 @@ function openSettings() {
 
 function closeSettings() {
   document.getElementById("settingsModal").classList.remove("open");
+}
+
+function onNameChanged() {
+  prefs.userName = document.getElementById("setUserName").value.trim() || "Az";
+  document.getElementById("greetingTitle").textContent = getTimeGreeting();
+  saveLocalState();
 }
 
 function onSettingsChanged() {
@@ -933,14 +1136,15 @@ async function runStrategicCycle(commit) {
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
   const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
 
-  // Render KPIs in active currency
-  document.getElementById("kpiCap").textContent = fmtMoney(opt.totalCapital);
+  // Smooth Tactile KPI Interpolation
+  animateKpi("kpiCap", opt.totalCapital, v => fmtMoney(v));
   document.getElementById("kpiUtil").textContent = `${budget > 0 ? ((opt.totalCapital / budget) * 100).toFixed(1) : 0}% / ${fmtMoney(budget)}`;
-  document.getElementById("kpiMargin").textContent = fmtMoney(opt.totalMargin);
+  animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
-  document.getElementById("kpiSurvival").textContent = `${survival} / 100`;
+  animateKpi("kpiSurvival", survival, v => `${Math.round(v)} / 100`);
   document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(erosion, true)} (${erosionPct.toFixed(1)}%)`;
 
+  updateMoodAtmosphere(survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
   renderTwinSvg(opt.totalMargin, timeline);
@@ -949,27 +1153,42 @@ async function runStrategicCycle(commit) {
   lastReport = { role, budget, shock, drift, haircut, survival, erosion, erosionPct, opt, timeline };
 
   const topSku = opt.allocations.slice().sort((a, b) => b.cap - a.cap)[0];
-  const briefMsg = opt.status === "INFEASIBLE_BUDGET"
-    ? `CRITICAL DEFICIT: Working capital (${fmtMoney(budget)}) is below mandatory SKU floor commitments.`
-    : `Solver deployed ${fmtMoney(opt.totalCapital)} (${((opt.totalCapital / budget) * 100).toFixed(1)}%), prioritizing ${topSku ? topSku.sku_id : "N/A"} (${topSku ? fmtMoney(topSku.cap) : fmtMoney(0)}). Under ${(shock * 100).toFixed(1)}%/mo cost shock & ${(haircut * 100).toFixed(0)}% haircut, 6M survival is ${survival}/100${firstBreach ? ` (breach at Month ${firstBreach})` : ""}.`;
+  const briefMsg = buildHumanNarrative({
+    status: opt.status,
+    budget,
+    totalCapital: opt.totalCapital,
+    topSku,
+    shock,
+    haircut,
+    survival,
+    firstBreach,
+    repriced
+  });
 
   if (commit) {
     const seq = auditChain.length + 1;
     const ts = new Date().toISOString();
     const prevHash = auditChain.length ? auditChain[auditChain.length - 1].entryHash : GENESIS;
+    const rationaleInput = document.getElementById("humanRationale");
+    const rationale = (rationaleInput.value || "").trim() || `Balanced allocation prioritizing ${topSku ? topSku.sku_id : "core portfolio"}`;
     const payloadStr = JSON.stringify({
       currency: prefs.currency,
-      fx_rate: activeRate(),
       deployed_usd: Number(opt.totalCapital.toFixed(2)),
       margin_usd: Number(opt.totalMargin.toFixed(2)),
       survival
     });
-    const entryHash = await sha256(`${seq}|${ts}|${role}|ALLOCATION_COMMITTED|${payloadStr}|${prevHash}`);
-    auditChain.push({ seq, ts, role, event: "ALLOCATION_COMMITTED", payloadStr, prevHash, entryHash });
+    const entryHash = await sha256(`${seq}|${ts}|${role}|${rationale}|${payloadStr}|${prevHash}`);
+    auditChain.push({ seq, ts, role, rationale, payloadStr, prevHash, entryHash });
+    rationaleInput.value = "";
     saveLocalState();
     await verifyChain(true);
-    setBrief(`SEALED BLOCK #${seq}: ${briefMsg}`, false);
+    setBrief(`🔒 Block #${seq} Sealed — ${briefMsg}`, false);
     document.getElementById("modeChip").textContent = `COMMITTED • ${prefs.currency}`;
+
+    const ledgerCard = document.getElementById("ledgerCard");
+    ledgerCard.classList.remove("seal-flash");
+    void ledgerCard.offsetWidth;
+    ledgerCard.classList.add("seal-flash");
   } else {
     setBrief(briefMsg, opt.status === "INFEASIBLE_BUDGET");
     document.getElementById("modeChip").textContent = `DRY-RUN • ${prefs.currency}`;
@@ -1081,7 +1300,7 @@ async function checkChainIntegrity() {
   for (let i = 0; i < auditChain.length; i++) {
     const b = auditChain[i];
     if (b.prevHash !== prev) return { isValid: false, corruptedSeq: b.seq };
-    const hash = await sha256(`${b.seq}|${b.ts}|${b.role}|${b.event}|${b.payloadStr}|${b.prevHash}`);
+    const hash = await sha256(`${b.seq}|${b.ts}|${b.role}|${b.rationale}|${b.payloadStr}|${b.prevHash}`);
     if (hash !== b.entryHash) return { isValid: false, corruptedSeq: b.seq };
     prev = hash;
   }
@@ -1093,18 +1312,15 @@ async function verifyChain(silent) {
   corruptedSeq = res.corruptedSeq;
   const kEl = document.getElementById("kpiLedger");
   const bEl = document.getElementById("kpiBlocks");
-  const orb = document.getElementById("orbStatus");
 
   if (res.isValid) {
     kEl.textContent = "VALID"; kEl.style.color = "var(--emerald)";
-    orb.style.background = "var(--emerald)"; orb.style.boxShadow = "0 0 12px var(--emerald)";
     bEl.textContent = `${auditChain.length} blocks persisted locally`;
-    if (!silent) setBrief(`INTEGRITY VERIFIED: All ${auditChain.length} SHA-256 blocks passed cryptographic validation.`, false);
+    if (!silent) setBrief(`INTEGRITY VERIFIED: All ${auditChain.length} SHA-256 blocks and human rationales passed cryptographic validation.`, false);
   } else {
     kEl.textContent = "CORRUPTED"; kEl.style.color = "var(--rose)";
-    orb.style.background = "var(--rose)"; orb.style.boxShadow = "0 0 12px var(--rose)";
     bEl.textContent = `Tampered at Seq #${res.corruptedSeq}`;
-    setBrief(`SECURITY BREACH: SHA-256 hash mismatch at Block #${res.corruptedSeq}!`, true);
+    setBrief(`SECURITY BREACH: SHA-256 hash mismatch detected at Block #${res.corruptedSeq}!`, true);
   }
   renderLedger();
 }
@@ -1121,7 +1337,7 @@ function simulateTamper() {
 function renderLedger() {
   const body = document.getElementById("ledgerBody");
   if (!auditChain.length) {
-    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No SHA-256 blocks sealed yet. Click "Seal SHA-256" as CONTROLLER.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No SHA-256 blocks sealed yet. Add an Executive Rationale and click "Seal SHA-256".</td></tr>`;
     return;
   }
   body.innerHTML = auditChain.slice().reverse().map(b => `
@@ -1129,17 +1345,17 @@ function renderLedger() {
       <td class="mono"><strong>#${b.seq}</strong></td>
       <td class="mono">${b.ts}</td>
       <td><span class="badge GREEN">${b.role}</span></td>
-      <td class="mono">${b.event}</td>
+      <td class="rationale-cell">“${b.rationale || "Standard strategic seal"}”</td>
       <td class="mono">${b.payloadStr}</td>
-      <td class="mono" style="color:var(--cyan)">${b.prevHash.slice(0, 14)}...</td>
-      <td class="mono" style="color:var(--cyan)">${b.entryHash.slice(0, 28)}...</td>
+      <td class="mono" style="color:var(--cyan)">${b.prevHash.slice(0, 12)}...</td>
+      <td class="mono" style="color:var(--cyan)">${b.entryHash.slice(0, 24)}...</td>
     </tr>
   `).join("");
 }
 
 function setBrief(text, isDanger) {
   const card = document.getElementById("briefCard");
-  card.className = isDanger ? "brief-card danger" : "brief-card";
+  card.className = isDanger ? "companion-card danger" : "companion-card";
   document.getElementById("briefText").textContent = text;
 }
 
@@ -1162,10 +1378,10 @@ function exportReport(fmt) {
   } else {
     name = `tier5_executive_report_${curr}.md`;
     data = [
-      `# Tier-5 Strategic Intelligence Executive Report (v1.4.0)`,
+      `# Tier-5 Strategic Intelligence Executive Report (v1.5.0)`,
+      `- **Decision Maker:** ${prefs.userName} (${r.role})`,
       `- **Timestamp (UTC):** ${new Date().toISOString()}`,
       `- **Display Currency:** ${curr} (FX Rate: 1 USD = ${rate} ${curr})`,
-      `- **Governance Role:** ${r.role}`,
       `- **Capital Deployed:** ${fmtMoney(r.opt.totalCapital)} / ${fmtMoney(r.budget)}`,
       `- **Expected Monthly Margin:** ${fmtMoney(r.opt.totalMargin)}`,
       `- **6M Digital Twin Survival Score:** ${r.survival}/100 (Erosion: ${r.erosionPct.toFixed(1)}%)`,
