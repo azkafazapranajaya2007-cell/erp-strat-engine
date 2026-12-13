@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#0a0e17" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v1.5.0 — Human-Centric Strategic Companion</title>
+  <title>ERP Strat Engine v1.6.0 — Autonomous Executive Cockpit</title>
   <style>
     :root {
       --bg: #0a0e17;
@@ -81,6 +81,8 @@
     .pill { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid var(--border-glow); }
     .fx-pill { font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); cursor: pointer; transition: transform 0.15s ease; }
     .fx-pill:hover { transform: translateY(-1px); }
+    .kbd-pill { font-size: 0.7rem; padding: 3px 8px; border-radius: 7px; font-family: monospace; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+    .kbd-pill:hover { color: var(--cyan); border-color: var(--cyan); }
 
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"], input[type="number"] {
@@ -102,6 +104,7 @@
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: rgba(56, 189, 248, 0.55); }
     .btn-commit { background: linear-gradient(135deg, #059669, #0d9488); border-color: rgba(16, 185, 129, 0.55); }
+    .btn-mc { background: linear-gradient(135deg, #7c3aed, #2563eb); border-color: rgba(129, 140, 248, 0.55); }
     .btn-danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 7px; }
     .btn-preset { padding: 6px 9px; font-size: 0.74rem; border-radius: 7px; background: var(--surface-2); }
@@ -110,7 +113,7 @@
     /* Full-Bleed Container */
     .wrap { width: 100%; max-width: none; padding: 20px 24px 64px; }
 
-    /* Human-Centric Co-Pilot Companion Card */
+    /* Empathetic Human Co-Pilot Card */
     .companion-card {
       background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(22, 31, 51, 0.96));
       border: 1px solid var(--border-glow);
@@ -129,7 +132,6 @@
     .mood-badge.alert { background: rgba(244, 63, 94, 0.18); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
     .narrative-text { font-size: 0.89rem; color: var(--text-soft); line-height: 1.6; }
 
-    /* Human Rationale Seal Bar */
     .rationale-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -185,10 +187,28 @@
     .cap-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
-    /* SVG Chart + Monthly Strip */
-    .chart-box { width: 100%; height: 245px; }
+    /* SVG Chart + Tooltip + Monte Carlo + Monthly Strip */
+    .chart-wrap { position: relative; width: 100%; height: 245px; }
     svg { width: 100%; height: 100%; overflow: visible; }
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.77rem; color: var(--muted); margin-top: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .chart-tooltip {
+      position: absolute; pointer-events: none; display: none; z-index: 20;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--cyan);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.76rem; color: var(--text);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55); min-width: 175px;
+    }
+    .chart-legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.77rem; color: var(--muted); margin-top: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    /* Monte Carlo Ribbon */
+    .mc-ribbon {
+      display: none; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(124, 58, 237, 0.12); border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .mc-ribbon.visible { display: grid; }
+    .mc-item { display: flex; flex-direction: column; }
+    .mc-item span { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .mc-item strong { font-size: 0.95rem; color: #c4b5fd; font-family: monospace; }
 
     .month-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px; }
     @media (max-width: 720px) { .month-strip { grid-template-columns: repeat(3, 1fr); } }
@@ -211,7 +231,7 @@
     .field-grp { display: flex; flex-direction: column; gap: 4px; }
     .field-grp label { font-size: 0.71rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    /* Tables */
+    /* Tables & Inline Stepper */
     .table-scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -219,6 +239,8 @@
     tr:hover td { background: rgba(30, 41, 59, 0.45); }
     .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
     .rationale-cell { max-width: 260px; white-space: normal; font-size: 0.78rem; color: var(--text-soft); font-style: italic; }
+    .stepper { display: inline-flex; align-items: center; gap: 5px; }
+    .step-btn { padding: 2px 7px; font-size: 0.75rem; border-radius: 5px; background: var(--surface-3); }
 
     .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; display: inline-block; }
     .GREEN { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
@@ -228,7 +250,7 @@
     .INDIGO { background: rgba(129, 140, 248, 0.15); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.35); }
     .corrupted td { background: rgba(244, 63, 94, 0.2) !important; color: #fecdd3; }
 
-    /* Settings Modal */
+    /* Settings & Command Palette Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -244,6 +266,14 @@
     @media (max-width: 500px) { .modal-grid { grid-template-columns: 1fr; } }
     .fx-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 0.8rem; }
     .fx-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+
+    .cmd-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .cmd-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
+      cursor: pointer; font-size: 0.84rem;
+    }
+    .cmd-item:hover { border-color: var(--cyan); background: var(--surface-3); }
   </style>
 </head>
 <body>
@@ -256,8 +286,9 @@
         <div class="status-orb" id="orbStatus"></div>
       </div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">TIER-5 v1.5.0 • COMPANION</span>
-      <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Click to configure profile, language & FX rate">USD • 1.00</span>
+      <span class="pill">TIER-5 v1.6.0 • COCKPIT</span>
+      <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Configure profile, language & FX rate">USD • 1.00</span>
+      <span class="kbd-pill" onclick="openCmdPalette()" title="Open Quick Command Palette">⌘K / Ctrl+K</span>
     </div>
     <div class="actions">
       <select id="rbacRole" onchange="onRoleChange()">
@@ -265,6 +296,7 @@
         <option value="OPERATOR">RBAC: OPERATOR (op-demo-2026)</option>
       </select>
       <button class="btn-primary" id="btnSimulate" onclick="runStrategicCycle(false)">▶ Simulate</button>
+      <button class="btn-mc" id="btnMonteCarlo" onclick="runMonteCarlo()">⚡ 100x Monte Carlo</button>
       <button class="btn-commit" id="btnCommit" onclick="runStrategicCycle(true)">🔒 Seal SHA-256</button>
       <button onclick="openSettings()" id="btnSettings">⚙ Settings</button>
       <button onclick="exportReport('md')" id="btnReport">⬇ Report (.md)</button>
@@ -377,15 +409,27 @@
         <h2 data-i18n="panel_twin_title">What-If Digital Twin — 6-Month Margin & Liquidity Trajectory</h2>
         <span class="chip" id="stressedBudgetChip">STRESSED CAP: $1,760</span>
       </div>
-      <div class="chart-box">
+      <div class="chart-wrap" id="chartWrap">
+        <div class="chart-tooltip" id="chartTooltip"></div>
         <svg id="twinSvg" viewBox="0 0 820 220"></svg>
       </div>
       <div class="chart-legend">
-        <span><i class="swatch" style="background:#38bdf8"></i> <span data-i18n="leg_base">Baseline Margin (/mo)</span></span>
-        <span><i class="swatch" style="background:#10b981"></i> <span data-i18n="leg_stress">Stressed Margin (/mo)</span></span>
-        <span><i class="swatch" style="background:#f59e0b"></i> <span data-i18n="leg_comp">Margin Compression (&lt;65%)</span></span>
-        <span><i class="swatch" style="background:#f43f5e"></i> <span data-i18n="leg_breach">Capital Floor Breach</span></span>
+        <div class="legend-items">
+          <span><i class="swatch" style="background:#38bdf8"></i> <span data-i18n="leg_base">Baseline Margin (/mo)</span></span>
+          <span><i class="swatch" style="background:#10b981"></i> <span data-i18n="leg_stress">Stressed Margin (/mo)</span></span>
+          <span><i class="swatch" style="background:#f59e0b"></i> <span data-i18n="leg_comp">Margin Compression (&lt;65%)</span></span>
+          <span><i class="swatch" style="background:#f43f5e"></i> <span data-i18n="leg_breach">Capital Floor Breach</span></span>
+        </div>
+        <span style="font-size:0.72rem;color:var(--cyan);">Hover chart nodes for breakdown</span>
       </div>
+
+      <!-- Monte Carlo 100-Run Probabilistic Confidence Strip -->
+      <div class="mc-ribbon" id="mcRibbon">
+        <div class="mc-item"><span>P10 Worst-Case Survival</span><strong id="mcP10">-- / 100</strong></div>
+        <div class="mc-item"><span>P50 Median Survival</span><strong id="mcP50">-- / 100</strong></div>
+        <div class="mc-item"><span>P90 Best-Case / Breach Prob</span><strong id="mcP90">-- / 100</strong></div>
+      </div>
+
       <div class="month-strip" id="monthStrip"></div>
     </div>
   </section>
@@ -447,7 +491,8 @@
             <th data-i18n="th_base">Base Price</th>
             <th data-i18n="th_floor">Floor Price</th>
             <th data-i18n="th_policy">Policy Action</th>
-            <th data-i18n="th_qty">Qty</th>
+            <th>Min Floor</th>
+            <th data-i18n="th_qty">Solved Qty</th>
             <th data-i18n="th_cap">Allocated Capital</th>
             <th data-i18n="th_util">Utility / Cost</th>
             <th data-i18n="th_const">Constraint</th>
@@ -487,7 +532,7 @@
   </section>
 </main>
 
-<!-- Settings Modal: Identity + Multi-Currency + Live FX + Multi-Language -->
+<!-- Settings Modal -->
 <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
   <div class="modal">
     <div class="modal-head">
@@ -543,8 +588,20 @@
   </div>
 </div>
 
+<!-- Quick Command Palette (Ctrl+K / Cmd+K) -->
+<div class="modal-backdrop" id="cmdModal" onclick="if(event.target===this) closeCmdPalette()">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h3>⌘ Quick Command Palette</h3>
+      <button class="btn-sm" onclick="closeCmdPalette()">ESC</button>
+    </div>
+    <input type="text" id="cmdSearch" placeholder="Type a command (e.g., Monte Carlo, IDR, Black Swan, Seal)..." oninput="filterCmds()" />
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
 <script>
-const STORAGE_KEY = "erp_strat_engine_v150_state";
+const STORAGE_KEY = "erp_strat_engine_v160_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
 
@@ -574,7 +631,7 @@ const I18N = {
     panel_matrix_title: "Interactive SKU Portfolio & Multi-Objective Allocation Matrix",
     btn_import: "⬆ Import JSON", btn_export: "⬇ Export JSON", btn_add_sku: "+ Add SKU",
     th_sku: "SKU & Component", th_comp: "Component Name", th_guardrail: "Guardrail", th_cost: "Unit Cost",
-    th_base: "Base Price", th_floor: "Floor Price", th_policy: "Policy Action", th_qty: "Qty",
+    th_base: "Base Price", th_floor: "Floor Price", th_policy: "Policy Action", th_qty: "Solved Qty",
     th_cap: "Allocated Capital", th_util: "Utility / Cost", th_const: "Constraint", th_rem: "Remove",
     panel_ledger_title: "Cryptographic Hash-Chained Audit Ledger (SHA-256)",
     btn_tamper: "⚠ Simulate SQLite Tamper", btn_verify: "✓ Verify SHA-256 Chain",
@@ -601,7 +658,7 @@ const I18N = {
     panel_matrix_title: "Portofolio SKU Interaktif & Matriks Alokasi Multi-Objektif",
     btn_import: "⬆ Impor JSON", btn_export: "⬇ Ekspor JSON", btn_add_sku: "+ Tambah SKU",
     th_sku: "SKU & Komponen", th_comp: "Nama Komponen", th_guardrail: "Guardrail", th_cost: "Biaya Unit",
-    th_base: "Harga Awal", th_floor: "Harga Dasar", th_policy: "Kebijakan Harga", th_qty: "Jml",
+    th_base: "Harga Awal", th_floor: "Harga Dasar", th_policy: "Kebijakan Harga", th_qty: "Jml Solusi",
     th_cap: "Modal Teralokasi", th_util: "Utilitas / Biaya", th_const: "Kendala Batas", th_rem: "Hapus",
     panel_ledger_title: "Buku Besar Audit Kriptografi Berantai (SHA-256)",
     btn_tamper: "⚠ Simulasi Manipulasi SQLite", btn_verify: "✓ Verifikasi Rantai SHA-256",
@@ -628,7 +685,7 @@ const I18N = {
     panel_matrix_title: "インタラクティブSKUポートフォリオ・多目的資本配分マトリクス",
     btn_import: "⬆ JSON読込", btn_export: "⬇ JSON出力", btn_add_sku: "+ SKU追加",
     th_sku: "SKU・部品名", th_comp: "部品名", th_guardrail: "ガードレール", th_cost: "単位原価",
-    th_base: "現行価格", th_floor: "推奨下限価格", th_policy: "価格ポリシー", th_qty: "数量",
+    th_base: "現行価格", th_floor: "推奨下限価格", th_policy: "価格ポリシー", th_qty: "最適数量",
     th_cap: "配分資本", th_util: "効用/原価", th_const: "制約条件", th_rem: "削除",
     panel_ledger_title: "暗号化ハッシュチェーン監査台帳 (SHA-256)",
     btn_tamper: "⚠ SQLite改ざんテスト", btn_verify: "✓ SHA-256チェーン検証",
@@ -655,7 +712,7 @@ const I18N = {
     panel_matrix_title: "交互式 SKU 组合与多目标资金分配矩阵",
     btn_import: "⬆ 导入 JSON", btn_export: "⬇ 导出 JSON", btn_add_sku: "+ 添加 SKU",
     th_sku: "SKU 与组件", th_comp: "组件名称", th_guardrail: "风控区", th_cost: "单位成本",
-    th_base: "当前价格", th_floor: "校准底价", th_policy: "定价策略", th_qty: "数量",
+    th_base: "当前价格", th_floor: "校准底价", th_policy: "定价策略", th_qty: "最优数量",
     th_cap: "分配资金", th_util: "效用/成本", th_const: "约束条件", th_rem: "移除",
     panel_ledger_title: "加密哈希链式审计账本 (SHA-256)",
     btn_tamper: "⚠ 模拟 SQLite 篡改", btn_verify: "✓ 验证 SHA-256 链",
@@ -714,7 +771,7 @@ function animateKpi(elId, targetVal, formatter) {
   if (!el) return;
   const startVal = Number(el.dataset.cur || 0);
   if (animHandles[elId]) cancelAnimationFrame(animHandles[elId]);
-  const duration = 320;
+  const duration = 300;
   const t0 = performance.now();
   function step(now) {
     const p = Math.min(1, (now - t0) / duration);
@@ -760,7 +817,7 @@ function buildHumanNarrative({ status, budget, totalCapital, topSku, shock, hair
 
   if (lang === "id") {
     if (status === "INFEASIBLE_BUDGET") {
-      return `Perhatian: pagu modal (${fmtMoney(budget)}) belum cukup menutup komitmen minimum SKU wajib. Coba naikkan pagu anggaran atau longgarkan batas minimum agar rantai pasok tetap bergerak.`;
+      return `Perhatian: pagu modal (${fmtMoney(budget)}) belum cukup menutup komitmen minimum SKU wajib. Coba naikkan pagu anggaran atau turunkan Min Floor SKU di tabel bawah.`;
     }
     if (survival >= 80) {
       return `Portofolio berada di zona sehat (${survival}/100). Kita mengalokasikan ${fmtMoney(totalCapital)} (${utilPct}%) dengan fokus utama pada ${topName}, dan kalibrasi harga otomatis pada ${repriced} SKU menjaga margin tetap tangguh menghadapi inflasi ${shockPct}%/bulan.`;
@@ -786,7 +843,7 @@ function buildHumanNarrative({ status, budget, totalCapital, topSku, shock, hair
   }
 
   if (status === "INFEASIBLE_BUDGET") {
-    return `Heads up: our current working capital ceiling (${fmtMoney(budget)}) falls short of mandatory minimum SKU commitments. Raise the ceiling or relax minimum order floors so operations stay unblocked.`;
+    return `Heads up: our current working capital ceiling (${fmtMoney(budget)}) falls short of mandatory minimum SKU commitments. Raise the ceiling or lower Min Floor quantities below so operations stay unblocked.`;
   }
   if (survival >= 80) {
     return `We are in a strong, resilient posture (${survival}/100). Deploying ${fmtMoney(totalCapital)} (${utilPct}%) anchored around ${topName}, while floor-calibrating ${repriced} SKU(s) keeps margins insulated against a ${shockPct}%/mo cost shock.`;
@@ -980,6 +1037,16 @@ function onRoleChange() {
   runStrategicCycle(false);
 }
 
+function adjustMinQty(skuId, delta) {
+  portfolio = portfolio.map(s => {
+    if (s.sku_id !== skuId) return s;
+    const nextMin = Math.max(0, Math.min(s.max_qty, s.min_qty + delta));
+    return { ...s, min_qty: nextMin };
+  });
+  saveLocalState();
+  runStrategicCycle(false);
+}
+
 function addCustomSku(e) {
   e.preventDefault();
   const id = document.getElementById("newId").value.trim().toUpperCase();
@@ -1063,27 +1130,7 @@ function solvePortfolio(skus, budget, weight, allowRed) {
   return { status: "OPTIMAL", totalCapital, totalMargin, unallocated: Math.max(0, rem), allocations };
 }
 
-async function runStrategicCycle(commit) {
-  const role = document.getElementById("rbacRole").value;
-  const budget = parseFloat(document.getElementById("inBudget").value);
-  const shock = parseFloat(document.getElementById("inShock").value) / 100.0;
-  const drift = parseFloat(document.getElementById("inDrift").value);
-  const haircut = parseFloat(document.getElementById("inHaircut").value) / 100.0;
-  const weight = parseFloat(document.getElementById("inWeight").value);
-  const allowRed = document.getElementById("inOverride").checked && role === "CONTROLLER";
-
-  if (commit && role !== "CONTROLLER") {
-    setBrief("403 RBAC DENIED: OPERATOR role is restricted to dry-run simulations.", true);
-    return;
-  }
-
-  const check = await checkChainIntegrity();
-  if (!check.isValid) {
-    setBrief(`EXECUTION HALTED: Cryptographic hash tampering detected at Block #${check.corruptedSeq}.`, true);
-    return;
-  }
-
-  // Module 4: Adaptive Pricing Policy
+function calibrateSkus() {
   const strictness = auditChain.length ? 0.65 : 0.50;
   let repriced = 0;
   const calibrated = portfolio.map(s => {
@@ -1100,14 +1147,11 @@ async function runStrategicCycle(commit) {
     }
     return { ...s, basePrice, effPrice, policyAction, expected_unit_margin: effPrice - s.unit_cost };
   });
+  return { calibrated, repriced };
+}
 
-  // Module 1: Capital Allocation
-  const opt = solvePortfolio(calibrated, budget, weight, allowRed);
-
-  // Module 2: Digital Twin 6M Trajectory
+function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weight, allowRed) {
   const stressedBudget = budget * (1 - haircut);
-  document.getElementById("stressedBudgetChip").textContent = `STRESSED CAP: ${fmtMoney(stressedBudget, true)}`;
-
   let simSkus = calibrated.map(s => ({ ...s }));
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
@@ -1131,26 +1175,86 @@ async function runStrategicCycle(commit) {
     timeline.push({ month: m, margin: step.totalMargin, capital: step.totalCapital, feasible: ok, redCnt });
   }
 
-  const base6M = opt.totalMargin * 6;
+  const base6M = baseMargin * 6;
   const erosion = Math.max(0, base6M - totalStressedMargin);
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
   const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
+  return { stressedBudget, timeline, survival, erosion, erosionPct, firstBreach };
+}
 
-  // Smooth Tactile KPI Interpolation
+function runMonteCarlo() {
+  const role = document.getElementById("rbacRole").value;
+  const budget = parseFloat(document.getElementById("inBudget").value);
+  const baseShock = parseFloat(document.getElementById("inShock").value) / 100.0;
+  const baseDrift = parseFloat(document.getElementById("inDrift").value);
+  const baseHaircut = parseFloat(document.getElementById("inHaircut").value) / 100.0;
+  const weight = parseFloat(document.getElementById("inWeight").value);
+  const allowRed = document.getElementById("inOverride").checked && role === "CONTROLLER";
+
+  const { calibrated } = calibrateSkus();
+  const opt = solvePortfolio(calibrated, budget, weight, allowRed);
+  const scores = [];
+  let breaches = 0;
+
+  for (let i = 0; i < 100; i++) {
+    const jitter = () => (Math.random() + Math.random() + Math.random() - 1.5);
+    const sShock = Math.max(0, baseShock + jitter() * 0.025);
+    const sDrift = Math.max(0, baseDrift + jitter() * 0.015);
+    const sHair = Math.min(0.65, Math.max(0, baseHaircut + jitter() * 0.08));
+    const res = simulate6M(calibrated, opt.totalMargin, budget, sShock, sDrift, sHair, weight, allowRed);
+    scores.push(res.survival);
+    if (res.firstBreach) breaches++;
+  }
+  scores.sort((a, b) => a - b);
+  const p10 = scores[10], p50 = scores[50], p90 = scores[90];
+
+  document.getElementById("mcRibbon").classList.add("visible");
+  document.getElementById("mcP10").textContent = `${p10} / 100`;
+  document.getElementById("mcP50").textContent = `${p50} / 100`;
+  document.getElementById("mcP90").textContent = `${p90} / 100 (${breaches}% breach)`;
+  setBrief(`⚡ 100-Run Monte Carlo Stress Radar complete: P50 Median Survival is ${p50}/100 (P10 tail risk: ${p10}/100, P90 upside: ${p90}/100, liquidity breach probability: ${breaches}%).`, p10 < 50);
+}
+
+async function runStrategicCycle(commit) {
+  const role = document.getElementById("rbacRole").value;
+  const budget = parseFloat(document.getElementById("inBudget").value);
+  const shock = parseFloat(document.getElementById("inShock").value) / 100.0;
+  const drift = parseFloat(document.getElementById("inDrift").value);
+  const haircut = parseFloat(document.getElementById("inHaircut").value) / 100.0;
+  const weight = parseFloat(document.getElementById("inWeight").value);
+  const allowRed = document.getElementById("inOverride").checked && role === "CONTROLLER";
+
+  if (commit && role !== "CONTROLLER") {
+    setBrief("403 RBAC DENIED: OPERATOR role is restricted to dry-run simulations.", true);
+    return;
+  }
+
+  const check = await checkChainIntegrity();
+  if (!check.isValid) {
+    setBrief(`EXECUTION HALTED: Cryptographic hash tampering detected at Block #${check.corruptedSeq}.`, true);
+    return;
+  }
+
+  const { calibrated, repriced } = calibrateSkus();
+  const opt = solvePortfolio(calibrated, budget, weight, allowRed);
+  const twin = simulate6M(calibrated, opt.totalMargin, budget, shock, drift, haircut, weight, allowRed);
+
+  document.getElementById("stressedBudgetChip").textContent = `STRESSED CAP: ${fmtMoney(twin.stressedBudget, true)}`;
+
   animateKpi("kpiCap", opt.totalCapital, v => fmtMoney(v));
   document.getElementById("kpiUtil").textContent = `${budget > 0 ? ((opt.totalCapital / budget) * 100).toFixed(1) : 0}% / ${fmtMoney(budget)}`;
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
-  animateKpi("kpiSurvival", survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(erosion, true)} (${erosionPct.toFixed(1)}%)`;
+  animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
+  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
-  updateMoodAtmosphere(survival, opt.status === "INFEASIBLE_BUDGET");
+  updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
-  renderTwinSvg(opt.totalMargin, timeline);
-  renderMonthStrip(opt.totalMargin, timeline);
+  renderTwinSvg(opt.totalMargin, twin.timeline);
+  renderMonthStrip(opt.totalMargin, twin.timeline);
 
-  lastReport = { role, budget, shock, drift, haircut, survival, erosion, erosionPct, opt, timeline };
+  lastReport = { role, budget, shock, drift, haircut, survival: twin.survival, erosion: twin.erosion, erosionPct: twin.erosionPct, opt, timeline: twin.timeline };
 
   const topSku = opt.allocations.slice().sort((a, b) => b.cap - a.cap)[0];
   const briefMsg = buildHumanNarrative({
@@ -1160,8 +1264,8 @@ async function runStrategicCycle(commit) {
     topSku,
     shock,
     haircut,
-    survival,
-    firstBreach,
+    survival: twin.survival,
+    firstBreach: twin.firstBreach,
     repriced
   });
 
@@ -1175,7 +1279,7 @@ async function runStrategicCycle(commit) {
       currency: prefs.currency,
       deployed_usd: Number(opt.totalCapital.toFixed(2)),
       margin_usd: Number(opt.totalMargin.toFixed(2)),
-      survival
+      survival: twin.survival
     });
     const entryHash = await sha256(`${seq}|${ts}|${role}|${rationale}|${payloadStr}|${prevHash}`);
     auditChain.push({ seq, ts, role, rationale, payloadStr, prevHash, entryHash });
@@ -1218,7 +1322,7 @@ function policyBadgeClass(action) {
 function renderSkuTable(allocations) {
   const tbody = document.getElementById("skuTableBody");
   if (!allocations.length) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:#fda4af;">INFEASIBLE BUDGET: Increase working capital ceiling to satisfy mandatory minimum SKU orders.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:#fda4af;">INFEASIBLE BUDGET: Increase working capital ceiling or reduce SKU Min Floor below.</td></tr>`;
     return;
   }
   tbody.innerHTML = allocations.map(a => `
@@ -1229,6 +1333,13 @@ function renderSkuTable(allocations) {
       <td class="mono">${fmtMoney(a.basePrice)}</td>
       <td class="mono" style="color:var(--cyan);font-weight:700;">${fmtMoney(a.effPrice)}</td>
       <td><span class="badge ${policyBadgeClass(a.policyAction)}">${a.policyAction}</span></td>
+      <td>
+        <div class="stepper">
+          <button class="step-btn" onclick="adjustMinQty('${a.sku_id}', -1)">−</button>
+          <span class="mono">${a.min_qty}</span>
+          <button class="step-btn" onclick="adjustMinQty('${a.sku_id}', 1)">+</button>
+        </div>
+      </td>
       <td><strong>${a.qty}</strong></td>
       <td class="mono">${fmtMoney(a.cap)}</td>
       <td class="mono">${a.u.toFixed(4)}</td>
@@ -1252,7 +1363,29 @@ function renderMonthStrip(baseline, timeline) {
   }).join("");
 }
 
+function showChartTip(evt, idx, baseline, t) {
+  const tip = document.getElementById("chartTooltip");
+  const wrap = document.getElementById("chartWrap").getBoundingClientRect();
+  const erosion = Math.max(0, baseline - t.margin);
+  tip.innerHTML = `
+    <strong style="color:var(--cyan);">Month ${t.month} Projection</strong><br>
+    Baseline: <b>${fmtMoney(baseline)}</b><br>
+    Stressed: <b style="color:${t.feasible ? '#34d399' : '#fda4af'}">${fmtMoney(t.margin)}</b><br>
+    Erosion: <b>${fmtMoney(erosion)}</b> • RED SKUs: <b>${t.redCnt}</b>
+  `;
+  tip.style.display = "block";
+  const left = Math.min(wrap.width - 190, Math.max(8, evt.clientX - wrap.left + 12));
+  const top = Math.max(8, evt.clientY - wrap.top - 45);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function hideChartTip() {
+  document.getElementById("chartTooltip").style.display = "none";
+}
+
 function renderTwinSvg(baseline, timeline) {
+  window.__twinData = { baseline, timeline };
   const svg = document.getElementById("twinSvg");
   const W = 820, H = 215, padL = 74, padR = 24, padT = 20, padB = 30;
   const maxVal = Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100);
@@ -1275,9 +1408,12 @@ function renderTwinSvg(baseline, timeline) {
     const cx = xOf(i), cy = yOf(t.margin);
     const col = !t.feasible ? "#f43f5e" : (t.margin < baseline * 0.65 ? "#f59e0b" : "#10b981");
     return `
-      <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#111827" stroke-width="2" />
-      <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">${fmtMoney(t.margin, true)}</text>
-      <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">M${t.month}</text>
+      <g style="cursor:pointer" onmousemove="showChartTip(event, ${i}, window.__twinData.baseline, window.__twinData.timeline[${i}])" onmouseleave="hideChartTip()">
+        <circle cx="${cx}" cy="${cy}" r="14" fill="transparent" />
+        <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#111827" stroke-width="2" />
+        <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">${fmtMoney(t.margin, true)}</text>
+        <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">M${t.month}</text>
+      </g>
     `;
   }).join("");
 
@@ -1359,6 +1495,58 @@ function setBrief(text, isDanger) {
   document.getElementById("briefText").textContent = text;
 }
 
+/* Command Palette Logic */
+const COMMANDS = [
+  { label: "⚡ Run 100x Monte Carlo Stress Radar", tag: "SIM", fn: () => runMonteCarlo() },
+  { label: "🔒 Seal Current Allocation to SHA-256 Ledger", tag: "AUDIT", fn: () => runStrategicCycle(true) },
+  { label: "🌐 Switch Currency → IDR (Indonesian Rupiah)", tag: "FX", fn: () => { prefs.currency = "IDR"; applyTranslations(); onSliderInput(); saveLocalState(); } },
+  { label: "🌐 Switch Currency → JPY (Japanese Yen)", tag: "FX", fn: () => { prefs.currency = "JPY"; applyTranslations(); onSliderInput(); saveLocalState(); } },
+  { label: "🌐 Switch Currency → USD (US Dollar)", tag: "FX", fn: () => { prefs.currency = "USD"; applyTranslations(); onSliderInput(); saveLocalState(); } },
+  { label: "🗣️ Switch Language → Bahasa Indonesia", tag: "I18N", fn: () => { prefs.lang = "id"; applyTranslations(); runStrategicCycle(false); saveLocalState(); } },
+  { label: "🗣️ Switch Language → English", tag: "I18N", fn: () => { prefs.lang = "en"; applyTranslations(); runStrategicCycle(false); saveLocalState(); } },
+  { label: "🔥 Load Preset: Black Swan Liquidity Crisis", tag: "SCENARIO", fn: () => applyPreset("blackswan", document.querySelectorAll(".btn-preset")[3]) },
+  { label: "🟢 Load Preset: Normal Operations", tag: "SCENARIO", fn: () => applyPreset("normal", document.querySelectorAll(".btn-preset")[0]) },
+  { label: "⚙ Open Full Settings & Live FX Sync", tag: "CONFIG", fn: () => openSettings() }
+];
+
+function openCmdPalette() {
+  document.getElementById("cmdSearch").value = "";
+  filterCmds();
+  document.getElementById("cmdModal").classList.add("open");
+  setTimeout(() => document.getElementById("cmdSearch").focus(), 40);
+}
+
+function closeCmdPalette() {
+  document.getElementById("cmdModal").classList.remove("open");
+}
+
+function filterCmds() {
+  const q = document.getElementById("cmdSearch").value.toLowerCase();
+  const list = document.getElementById("cmdList");
+  const matched = COMMANDS.filter(c => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+  list.innerHTML = matched.map((c, idx) => `
+    <div class="cmd-item" onclick="execCmd(${COMMANDS.indexOf(c)})">
+      <span>${c.label}</span>
+      <span class="chip">${c.tag}</span>
+    </div>
+  `).join("");
+}
+
+function execCmd(idx) {
+  closeCmdPalette();
+  if (COMMANDS[idx]) COMMANDS[idx].fn();
+}
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openCmdPalette();
+  } else if (e.key === "Escape") {
+    closeCmdPalette();
+    closeSettings();
+  }
+});
+
 function exportReport(fmt) {
   if (!lastReport) return;
   const r = lastReport;
@@ -1378,7 +1566,7 @@ function exportReport(fmt) {
   } else {
     name = `tier5_executive_report_${curr}.md`;
     data = [
-      `# Tier-5 Strategic Intelligence Executive Report (v1.5.0)`,
+      `# Tier-5 Strategic Intelligence Executive Report (v1.6.0)`,
       `- **Decision Maker:** ${prefs.userName} (${r.role})`,
       `- **Timestamp (UTC):** ${new Date().toISOString()}`,
       `- **Display Currency:** ${curr} (FX Rate: 1 USD = ${rate} ${curr})`,
@@ -1439,6 +1627,7 @@ async function factoryReset() {
   portfolio = DEFAULT_SKUS.map(s => ({ ...s }));
   auditChain = [];
   corruptedSeq = null;
+  document.getElementById("mcRibbon").classList.remove("visible");
   document.getElementById("rbacRole").value = "CONTROLLER";
   applyPreset("supply", document.querySelectorAll(".btn-preset")[1]);
   document.getElementById("inOverride").checked = false;
