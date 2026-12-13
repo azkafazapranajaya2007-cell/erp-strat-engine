@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0b0f19" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v1.3.0 — Apex Strategic Command</title>
+  <title>ERP Strat Engine v1.4.0 — Global Strategic Command</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -28,8 +28,8 @@
     body {
       margin: 0;
       background:
-        radial-gradient(1100px circle at 80% -15%, rgba(56, 189, 248, 0.11), transparent 55%),
-        radial-gradient(900px circle at 15% 5%, rgba(129, 140, 248, 0.09), transparent 50%),
+        radial-gradient(1200px circle at 80% -15%, rgba(56, 189, 248, 0.11), transparent 55%),
+        radial-gradient(950px circle at 15% 5%, rgba(129, 140, 248, 0.09), transparent 50%),
         var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -37,21 +37,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Sticky Glass Header */
+    /* Full-Bleed Sticky Glass Header */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 15, 25, 0.88);
+      background: rgba(11, 15, 25, 0.90);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      width: 100%; max-width: none; padding: 12px 20px;
+      width: 100%; max-width: none; padding: 12px 24px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .status-orb { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
     .pill { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid var(--border-glow); }
+    .fx-pill { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); cursor: pointer; }
 
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"], input[type="number"] {
@@ -73,11 +74,11 @@
     .btn-commit { background: linear-gradient(135deg, #059669, #0d9488); border-color: rgba(16, 185, 129, 0.55); }
     .btn-danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 7px; }
-    .btn-preset { padding: 5px 9px; font-size: 0.73rem; border-radius: 7px; background: var(--surface-2); }
+    .btn-preset { padding: 6px 9px; font-size: 0.74rem; border-radius: 7px; background: var(--surface-2); }
     .btn-preset.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
 
-    /* Container */
-    .wrap { width: 100%; max-width: none; padding: 20px 20px 60px; }
+    /* Full-Bleed Container */
+    .wrap { width: 100%; max-width: none; padding: 20px 24px 60px; }
 
     /* Auto-Briefing Card */
     .brief-card {
@@ -87,7 +88,7 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
     }
     .brief-card.danger { border-color: rgba(244, 63, 94, 0.7); background: rgba(244, 63, 94, 0.14); }
-    .brief-main { display: flex; flex-direction: column; gap: 4px; max-width: 1020px; }
+    .brief-main { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 260px; }
     .brief-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
     .brief-card.danger .brief-tag { color: #fda4af; }
     .brief-text { font-size: 0.88rem; color: var(--text-soft); }
@@ -103,11 +104,11 @@
     }
     .kpi::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--indigo)); opacity: 0.75; }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-num { font-size: 1.72rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.02em; }
+    .kpi-num { font-size: 1.65rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -0.02em; }
     .kpi-foot { font-size: 0.78rem; color: var(--muted); }
 
-    /* Dual Column Workspace (Equal Height Stretch) */
-    .workspace { display: grid; grid-template-columns: 375px 1fr; gap: 20px; margin-bottom: 20px; align-items: stretch; }
+    /* Dual Column Workspace */
+    .workspace { display: grid; grid-template-columns: 390px 1fr; gap: 20px; margin-bottom: 20px; align-items: stretch; }
     @media (max-width: 1040px) { .workspace { grid-template-columns: 1fr; } }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; }
@@ -115,10 +116,7 @@
     .card-head h2 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--text); }
     .chip { font-family: monospace; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--cyan); border: 1px solid var(--border); }
 
-    /* Scenario Presets */
     .preset-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 16px; }
-
-    /* Sliders */
     .slider-box { margin-bottom: 13px; }
     .slider-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-soft); margin-bottom: 5px; }
     .slider-meta strong { color: var(--cyan); font-family: monospace; }
@@ -128,7 +126,6 @@
       background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; color: var(--text-soft); margin-top: 6px;
     }
 
-    /* Capital Bar */
     .cap-bar-wrap { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
     .cap-bar-title { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
     .cap-bar { height: 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: flex; }
@@ -137,8 +134,8 @@
     .cap-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
-    /* SVG Chart + Monthly Strip (Fills Right Panel Richly) */
-    .chart-box { width: 100%; height: 235px; }
+    /* SVG Chart + Monthly Strip */
+    .chart-box { width: 100%; height: 245px; }
     svg { width: 100%; height: 100%; overflow: visible; }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.77rem; color: var(--muted); margin-top: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 
@@ -148,12 +145,12 @@
     .m-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; }
     .m-tile.breach { border-color: rgba(244, 63, 94, 0.55); background: rgba(244, 63, 94, 0.1); }
     .m-head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .m-val { font-size: 0.96rem; font-weight: 700; margin: 3px 0; }
+    .m-val { font-size: 0.94rem; font-weight: 700; margin: 3px 0; }
     .m-sub { font-size: 0.71rem; color: var(--text-soft); }
 
     /* Labeled Add SKU Form */
     .sku-form {
-      display: grid; grid-template-columns: 1fr 1.5fr 0.75fr 0.75fr 0.8fr 0.8fr 0.85fr auto;
+      display: grid; grid-template-columns: 1fr 1.5fr 0.8fr 0.8fr 0.8fr 0.8fr 0.85fr auto;
       gap: 10px; margin-bottom: 16px; padding: 14px; border-radius: 11px;
       background: var(--surface-2); border: 1px dashed var(--border); align-items: end;
     }
@@ -162,7 +159,7 @@
     .field-grp { display: flex; flex-direction: column; gap: 4px; }
     .field-grp label { font-size: 0.71rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    /* Tables & Mobile Card Adaptation */
+    /* Tables */
     .table-scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -177,6 +174,23 @@
     .CYAN { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
     .INDIGO { background: rgba(129, 140, 248, 0.15); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.35); }
     .corrupted td { background: rgba(244, 63, 94, 0.2) !important; color: #fecdd3; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5, 8, 15, 0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border-glow); border-radius: 16px;
+      width: 100%; max-width: 540px; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .modal-head h3 { margin: 0; font-size: 1.05rem; color: var(--text); }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 500px) { .modal-grid { grid-template-columns: 1fr; } }
+    .fx-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 0.8rem; }
+    .fx-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -186,18 +200,20 @@
     <div class="brand">
       <div class="status-orb" id="orbStatus"></div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">TIER-5 v1.3.0 • APEX COMMAND</span>
+      <span class="pill">TIER-5 v1.4.0 • GLOBAL</span>
+      <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Click to configure currency & FX rate">USD • 1.00</span>
     </div>
     <div class="actions">
       <select id="rbacRole" onchange="onRoleChange()">
         <option value="CONTROLLER">RBAC: CONTROLLER (ctrl-exec-2026)</option>
         <option value="OPERATOR">RBAC: OPERATOR (op-demo-2026)</option>
       </select>
-      <button class="btn-primary" onclick="runStrategicCycle(false)">▶ Simulate</button>
+      <button class="btn-primary" id="btnSimulate" onclick="runStrategicCycle(false)">▶ Simulate</button>
       <button class="btn-commit" id="btnCommit" onclick="runStrategicCycle(true)">🔒 Seal SHA-256</button>
-      <button onclick="exportReport('md')">⬇ Report (.md)</button>
-      <button onclick="exportReport('csv')">⬇ CSV</button>
-      <button onclick="factoryReset()">↺ Reset</button>
+      <button onclick="openSettings()" id="btnSettings">⚙ Settings</button>
+      <button onclick="exportReport('md')" id="btnReport">⬇ Report (.md)</button>
+      <button onclick="exportReport('csv')" id="btnCsv">⬇ CSV</button>
+      <button onclick="factoryReset()" id="btnReset">↺ Reset</button>
     </div>
   </div>
 </header>
@@ -213,22 +229,22 @@
 
   <section class="kpi-grid">
     <div class="kpi">
-      <div class="kpi-top"><span>Working Capital Deployed</span><span>MOD 1</span></div>
+      <div class="kpi-top"><span data-i18n="kpi_cap_title">Working Capital Deployed</span><span>MOD 1</span></div>
       <div class="kpi-num" id="kpiCap">$0.00</div>
       <div class="kpi-foot" id="kpiUtil">0.0% utilization of ceiling</div>
     </div>
     <div class="kpi">
-      <div class="kpi-top"><span>Calibrated Monthly Margin</span><span>MOD 4</span></div>
+      <div class="kpi-top"><span data-i18n="kpi_margin_title">Calibrated Monthly Margin</span><span>MOD 4</span></div>
       <div class="kpi-num" id="kpiMargin">$0.00</div>
       <div class="kpi-foot" id="kpiPricing">0 SKUs floor-calibrated</div>
     </div>
     <div class="kpi">
-      <div class="kpi-top"><span>6M Twin Survival Score</span><span>MOD 2</span></div>
+      <div class="kpi-top"><span data-i18n="kpi_twin_title">6M Twin Survival Score</span><span>MOD 2</span></div>
       <div class="kpi-num" id="kpiSurvival">100 / 100</div>
       <div class="kpi-foot" id="kpiErosion">6M Erosion: $0.00 (0.0%)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-top"><span>SHA-256 Audit Chain</span><span>MOD 3</span></div>
+      <div class="kpi-top"><span data-i18n="kpi_ledger_title">SHA-256 Audit Chain</span><span>MOD 3</span></div>
       <div class="kpi-num" id="kpiLedger" style="color:var(--emerald)">VALID</div>
       <div class="kpi-foot" id="kpiBlocks">0 blocks persisted locally</div>
     </div>
@@ -238,50 +254,50 @@
     <!-- Left Column: Presets + Sliders + Distribution Bar -->
     <div class="card">
       <div class="card-head">
-        <h2>Solver & Stress Controls</h2>
-        <span class="chip">LIVE ENGINE</span>
+        <h2 data-i18n="panel_controls_title">Solver & Stress Controls</h2>
+        <span class="chip" data-i18n="chip_live">LIVE ENGINE</span>
       </div>
 
       <div class="preset-row">
-        <button type="button" class="btn-preset" onclick="applyPreset('normal', this)">Normal Ops</button>
-        <button type="button" class="btn-preset active" onclick="applyPreset('supply', this)">Supply Shock</button>
-        <button type="button" class="btn-preset" onclick="applyPreset('stagflation', this)">Stagflation</button>
-        <button type="button" class="btn-preset" onclick="applyPreset('blackswan', this)">Black Swan</button>
+        <button type="button" class="btn-preset" onclick="applyPreset('normal', this)" data-i18n="preset_normal">Normal Ops</button>
+        <button type="button" class="btn-preset active" onclick="applyPreset('supply', this)" data-i18n="preset_supply">Supply Shock</button>
+        <button type="button" class="btn-preset" onclick="applyPreset('stagflation', this)" data-i18n="preset_stag">Stagflation</button>
+        <button type="button" class="btn-preset" onclick="applyPreset('blackswan', this)" data-i18n="preset_black">Black Swan</button>
       </div>
 
       <div class="slider-box">
-        <div class="slider-meta"><span>Working Capital Ceiling</span><strong id="valBudget">$2,000</strong></div>
+        <div class="slider-meta"><span data-i18n="lbl_budget">Working Capital Ceiling</span><strong id="valBudget">$2,000</strong></div>
         <input type="range" id="inBudget" min="500" max="5000" step="100" value="2000" oninput="onSliderInput()" />
       </div>
 
       <div class="slider-box">
-        <div class="slider-meta"><span>Monthly Cost Inflation Shock</span><strong id="valShock">3.0%</strong></div>
+        <div class="slider-meta"><span data-i18n="lbl_shock">Monthly Cost Inflation Shock</span><strong id="valShock">3.0%</strong></div>
         <input type="range" id="inShock" min="0" max="15" step="0.5" value="3.0" oninput="onSliderInput()" />
       </div>
 
       <div class="slider-box">
-        <div class="slider-meta"><span>Monthly Vendor Risk Drift</span><strong id="valDrift">+0.025</strong></div>
+        <div class="slider-meta"><span data-i18n="lbl_drift">Monthly Vendor Risk Drift</span><strong id="valDrift">+0.025</strong></div>
         <input type="range" id="inDrift" min="0" max="0.10" step="0.005" value="0.025" oninput="onSliderInput()" />
       </div>
 
       <div class="slider-box">
-        <div class="slider-meta"><span>Crisis Budget Haircut</span><strong id="valHaircut">12%</strong></div>
+        <div class="slider-meta"><span data-i18n="lbl_haircut">Crisis Budget Haircut</span><strong id="valHaircut">12%</strong></div>
         <input type="range" id="inHaircut" min="0" max="50" step="2" value="12" oninput="onSliderInput()" />
       </div>
 
       <div class="slider-box">
-        <div class="slider-meta"><span>Risk Aversion Weight (VaR + Vendor)</span><strong id="valWeight">0.50</strong></div>
+        <div class="slider-meta"><span data-i18n="lbl_weight">Risk Aversion Weight (VaR + Vendor)</span><strong id="valWeight">0.50</strong></div>
         <input type="range" id="inWeight" min="0" max="1" step="0.05" value="0.50" oninput="onSliderInput()" />
       </div>
 
       <label class="toggle-box">
         <input type="checkbox" id="inOverride" onchange="runStrategicCycle(false)" />
-        <span>CONTROLLER Override: Unlock <code>RED</code> Guardrail SKUs</span>
+        <span data-i18n="lbl_override">CONTROLLER Override: Unlock RED Guardrail SKUs</span>
       </label>
 
       <div class="cap-bar-wrap">
         <div class="cap-bar-title">
-          <span>Capital Distribution by SKU</span>
+          <span data-i18n="lbl_dist">Capital Distribution by SKU</span>
           <span id="lblUnalloc" class="mono">Cash Buffer: $0</span>
         </div>
         <div class="cap-bar" id="capBar"></div>
@@ -292,17 +308,17 @@
     <!-- Right Column: 6-Month Digital Twin Chart + Monthly Diagnostic Tiles -->
     <div class="card">
       <div class="card-head">
-        <h2>What-If Digital Twin — 6-Month Margin & Liquidity Trajectory</h2>
+        <h2 data-i18n="panel_twin_title">What-If Digital Twin — 6-Month Margin & Liquidity Trajectory</h2>
         <span class="chip" id="stressedBudgetChip">STRESSED CAP: $1,760</span>
       </div>
       <div class="chart-box">
-        <svg id="twinSvg" viewBox="0 0 780 220"></svg>
+        <svg id="twinSvg" viewBox="0 0 820 220"></svg>
       </div>
       <div class="chart-legend">
-        <span><i class="swatch" style="background:#38bdf8"></i> Baseline Margin ($/mo)</span>
-        <span><i class="swatch" style="background:#10b981"></i> Stressed Margin ($/mo)</span>
-        <span><i class="swatch" style="background:#f59e0b"></i> Margin Compression (&lt;65%)</span>
-        <span><i class="swatch" style="background:#f43f5e"></i> Capital Floor Breach</span>
+        <span><i class="swatch" style="background:#38bdf8"></i> <span data-i18n="leg_base">Baseline Margin (/mo)</span></span>
+        <span><i class="swatch" style="background:#10b981"></i> <span data-i18n="leg_stress">Stressed Margin (/mo)</span></span>
+        <span><i class="swatch" style="background:#f59e0b"></i> <span data-i18n="leg_comp">Margin Compression (&lt;65%)</span></span>
+        <span><i class="swatch" style="background:#f43f5e"></i> <span data-i18n="leg_breach">Capital Floor Breach</span></span>
       </div>
       <div class="month-strip" id="monthStrip"></div>
     </div>
@@ -311,11 +327,11 @@
   <!-- Interactive SKU Portfolio & Allocation Matrix -->
   <section class="card" style="margin-bottom:20px;">
     <div class="card-head">
-      <h2>Interactive SKU Portfolio & Multi-Objective Allocation Matrix</h2>
+      <h2 data-i18n="panel_matrix_title">Interactive SKU Portfolio & Multi-Objective Allocation Matrix</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importPortfolioJson(event)" />
-        <button class="btn-sm" onclick="document.getElementById('importJsonInput').click()">⬆ Import JSON</button>
-        <button class="btn-sm" onclick="exportPortfolioJson()">⬇ Export JSON</button>
+        <button class="btn-sm" onclick="document.getElementById('importJsonInput').click()" data-i18n="btn_import">⬆ Import JSON</button>
+        <button class="btn-sm" onclick="exportPortfolioJson()" data-i18n="btn_export">⬇ Export JSON</button>
       </div>
     </div>
 
@@ -325,16 +341,16 @@
         <input type="text" id="newId" placeholder="SKU-505" required />
       </div>
       <div class="field-grp">
-        <label for="newName">Component Name</label>
+        <label for="newName" data-i18n="th_comp">Component Name</label>
         <input type="text" id="newName" placeholder="Servo Actuator" required />
       </div>
       <div class="field-grp">
-        <label for="newCost">Unit Cost ($)</label>
-        <input type="number" id="newCost" placeholder="80" min="1" step="1" required />
+        <label for="newCost" id="lblFormCost">Unit Cost (USD)</label>
+        <input type="number" id="newCost" placeholder="80" min="0.01" step="any" required />
       </div>
       <div class="field-grp">
-        <label for="newMargin">Margin ($)</label>
-        <input type="number" id="newMargin" placeholder="24" step="1" required />
+        <label for="newMargin" id="lblFormMargin">Margin (USD)</label>
+        <input type="number" id="newMargin" placeholder="24" step="any" required />
       </div>
       <div class="field-grp">
         <label for="newVRisk">Vendor Risk</label>
@@ -345,31 +361,31 @@
         <input type="number" id="newVar" min="0" max="1" step="0.05" value="0.20" required />
       </div>
       <div class="field-grp">
-        <label for="newZone">Guardrail</label>
+        <label for="newZone" data-i18n="th_guardrail">Guardrail</label>
         <select id="newZone">
           <option value="GREEN">GREEN</option>
           <option value="YELLOW">YELLOW</option>
           <option value="RED">RED</option>
         </select>
       </div>
-      <button type="submit" class="btn-primary" style="height:35px;">+ Add SKU</button>
+      <button type="submit" class="btn-primary" style="height:35px;" data-i18n="btn_add_sku">+ Add SKU</button>
     </form>
 
     <div class="table-scroll">
       <table>
         <thead>
           <tr>
-            <th>SKU & Component</th>
-            <th>Guardrail</th>
-            <th>Unit Cost</th>
-            <th>Base Price</th>
-            <th>Floor Price</th>
-            <th>Policy Action</th>
-            <th>Qty</th>
-            <th>Capital ($)</th>
-            <th>Utility / $</th>
-            <th>Constraint</th>
-            <th>Remove</th>
+            <th data-i18n="th_sku">SKU & Component</th>
+            <th data-i18n="th_guardrail">Guardrail</th>
+            <th data-i18n="th_cost">Unit Cost</th>
+            <th data-i18n="th_base">Base Price</th>
+            <th data-i18n="th_floor">Floor Price</th>
+            <th data-i18n="th_policy">Policy Action</th>
+            <th data-i18n="th_qty">Qty</th>
+            <th data-i18n="th_cap">Allocated Capital</th>
+            <th data-i18n="th_util">Utility / Unit</th>
+            <th data-i18n="th_const">Constraint</th>
+            <th data-i18n="th_rem">Remove</th>
           </tr>
         </thead>
         <tbody id="skuTableBody"></tbody>
@@ -380,10 +396,10 @@
   <!-- Cryptographic Audit Ledger -->
   <section class="card">
     <div class="card-head">
-      <h2>Cryptographic Hash-Chained Audit Ledger (SHA-256)</h2>
+      <h2 data-i18n="panel_ledger_title">Cryptographic Hash-Chained Audit Ledger (SHA-256)</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-danger btn-sm" onclick="simulateTamper()">⚠ Simulate SQLite Tamper</button>
-        <button class="btn-sm" onclick="verifyChain(false)">✓ Verify SHA-256 Chain</button>
+        <button class="btn-danger btn-sm" onclick="simulateTamper()" data-i18n="btn_tamper">⚠ Simulate SQLite Tamper</button>
+        <button class="btn-sm" onclick="verifyChain(false)" data-i18n="btn_verify">✓ Verify SHA-256 Chain</button>
       </div>
     </div>
     <div class="table-scroll">
@@ -391,10 +407,10 @@
         <thead>
           <tr>
             <th>Seq</th>
-            <th>Timestamp (UTC)</th>
-            <th>Role</th>
-            <th>Event</th>
-            <th>Sealed Decision Payload</th>
+            <th data-i18n="th_time">Timestamp (UTC)</th>
+            <th data-i18n="th_role">Role</th>
+            <th data-i18n="th_event">Event</th>
+            <th data-i18n="th_payload">Sealed Decision Payload</th>
             <th>Prev Hash</th>
             <th>Entry SHA-256 Hash</th>
           </tr>
@@ -405,10 +421,173 @@
   </section>
 </main>
 
+<!-- Settings Modal: Multi-Currency + Live FX + Multi-Language -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="modal_title">⚙ Global Localization & Multi-Currency Settings</h3>
+      <button class="btn-sm" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="modal-grid">
+      <div class="field-grp">
+        <label for="setLang" data-i18n="set_lang_lbl">Interface Language</label>
+        <select id="setLang" onchange="onSettingsChanged()">
+          <option value="en">English (EN)</option>
+          <option value="id">Bahasa Indonesia (ID)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="zh">简体中文 (Chinese)</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label for="setCurrency" data-i18n="set_curr_lbl">Display Currency</label>
+        <select id="setCurrency" onchange="onCurrencySelect()">
+          <option value="USD">USD ($) — US Dollar</option>
+          <option value="IDR">IDR (Rp) — Indonesian Rupiah</option>
+          <option value="JPY">JPY (¥) — Japanese Yen</option>
+          <option value="EUR">EUR (€) — Euro</option>
+          <option value="SGD">SGD (S$) — Singapore Dollar</option>
+          <option value="GBP">GBP (£) — British Pound</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fx-box">
+      <div class="fx-row">
+        <strong data-i18n="fx_rate_title">Exchange Rate (1 USD → Selected Currency)</strong>
+        <button type="button" class="btn-primary btn-sm" id="btnSyncFx" onclick="fetchLiveRates()">↻ Sync Live FX</button>
+      </div>
+      <div class="field-grp" style="margin-top:8px;">
+        <label for="setCustomRate" data-i18n="fx_custom_lbl">Active Conversion Rate (Editable Override)</label>
+        <input type="number" id="setCustomRate" step="any" min="0.0001" oninput="onCustomRateInput()" />
+      </div>
+      <div style="margin-top:8px; color:var(--muted); font-size:0.75rem;" id="fxStatusText">
+        Source: Built-in baseline FX table (Click Sync Live FX for real-time market rates).
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-commit" onclick="closeSettings()" data-i18n="btn_done">✓ Apply & Close</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const STORAGE_KEY = "erp_strat_engine_v130_state";
+const STORAGE_KEY = "erp_strat_engine_v140_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
+
+const CURRENCY_META = {
+  USD: { locale: "en-US", decimals: 2, defaultRate: 1.0 },
+  IDR: { locale: "id-ID", decimals: 0, defaultRate: 16250.0 },
+  JPY: { locale: "ja-JP", decimals: 0, defaultRate: 154.5 },
+  EUR: { locale: "de-DE", decimals: 2, defaultRate: 0.92 },
+  SGD: { locale: "en-SG", decimals: 2, defaultRate: 1.34 },
+  GBP: { locale: "en-GB", decimals: 2, defaultRate: 0.79 }
+};
+
+const I18N = {
+  en: {
+    btn_sim: "▶ Simulate", btn_seal: "🔒 Seal SHA-256", btn_settings: "⚙ Settings", btn_reset: "↺ Reset",
+    kpi_cap_title: "Working Capital Deployed", kpi_margin_title: "Calibrated Monthly Margin",
+    kpi_twin_title: "6M Twin Survival Score", kpi_ledger_title: "SHA-256 Audit Chain",
+    panel_controls_title: "Solver & Stress Controls", chip_live: "LIVE ENGINE",
+    preset_normal: "Normal Ops", preset_supply: "Supply Shock", preset_stag: "Stagflation", preset_black: "Black Swan",
+    lbl_budget: "Working Capital Ceiling", lbl_shock: "Monthly Cost Inflation Shock",
+    lbl_drift: "Monthly Vendor Risk Drift", lbl_haircut: "Crisis Budget Haircut",
+    lbl_weight: "Risk Aversion Weight (VaR + Vendor)", lbl_override: "CONTROLLER Override: Unlock RED Guardrail SKUs",
+    lbl_dist: "Capital Distribution by SKU", panel_twin_title: "What-If Digital Twin — 6-Month Margin & Liquidity Trajectory",
+    leg_base: "Baseline Margin (/mo)", leg_stress: "Stressed Margin (/mo)",
+    leg_comp: "Margin Compression (<65%)", leg_breach: "Capital Floor Breach",
+    panel_matrix_title: "Interactive SKU Portfolio & Multi-Objective Allocation Matrix",
+    btn_import: "⬆ Import JSON", btn_export: "⬇ Export JSON", btn_add_sku: "+ Add SKU",
+    th_sku: "SKU & Component", th_comp: "Component Name", th_guardrail: "Guardrail", th_cost: "Unit Cost",
+    th_base: "Base Price", th_floor: "Floor Price", th_policy: "Policy Action", th_qty: "Qty",
+    th_cap: "Allocated Capital", th_util: "Utility / Cost", th_const: "Constraint", th_rem: "Remove",
+    panel_ledger_title: "Cryptographic Hash-Chained Audit Ledger (SHA-256)",
+    btn_tamper: "⚠ Simulate SQLite Tamper", btn_verify: "✓ Verify SHA-256 Chain",
+    th_time: "Timestamp (UTC)", th_role: "Role", th_event: "Event", th_payload: "Sealed Decision Payload",
+    modal_title: "⚙ Global Localization & Multi-Currency Settings",
+    set_lang_lbl: "Interface Language", set_curr_lbl: "Display Currency",
+    fx_rate_title: "Exchange Rate (1 USD → Selected Currency)", fx_custom_lbl: "Active Conversion Rate (Editable Override)",
+    btn_done: "✓ Apply & Close", brief_tag: "STRATEGIC INTELLIGENCE BRIEFING"
+  },
+  id: {
+    btn_sim: "▶ Simulasi", btn_seal: "🔒 Segel SHA-256", btn_settings: "⚙ Pengaturan", btn_reset: "↺ Reset",
+    kpi_cap_title: "Modal Kerja Teralokasi", kpi_margin_title: "Margin Bulanan Terkalibrasi",
+    kpi_twin_title: "Skor Ketahanan Twin 6B", kpi_ledger_title: "Rantai Audit SHA-256",
+    panel_controls_title: "Kontrol Solver & Simulasi Krisis", chip_live: "MESIN AKTIF",
+    preset_normal: "Operasi Normal", preset_supply: "Syok Pasokan", preset_stag: "Stagflasi", preset_black: "Krisis Ekstrem",
+    lbl_budget: "Pagu Anggaran Modal Kerja", lbl_shock: "Syok Inflasi Biaya Bulanan",
+    lbl_drift: "Kenaikan Risiko Vendor/Bln", lbl_haircut: "Pemotongan Anggaran Krisis",
+    lbl_weight: "Bobot Penghindaran Risiko", lbl_override: "Override CONTROLLER: Buka Kunci SKU Zona RED",
+    lbl_dist: "Distribusi Modal per SKU", panel_twin_title: "What-If Digital Twin — Proyeksi Margin & Likuiditas 6 Bulan",
+    leg_base: "Margin Baseline (/bln)", leg_stress: "Margin Tertekan (/bln)",
+    leg_comp: "Kompresi Margin (<65%)", leg_breach: "Defisit Pagu Modal",
+    panel_matrix_title: "Portofolio SKU Interaktif & Matriks Alokasi Multi-Objektif",
+    btn_import: "⬆ Impor JSON", btn_export: "⬇ Ekspor JSON", btn_add_sku: "+ Tambah SKU",
+    th_sku: "SKU & Komponen", th_comp: "Nama Komponen", th_guardrail: "Guardrail", th_cost: "Biaya Unit",
+    th_base: "Harga Awal", th_floor: "Harga Dasar", th_policy: "Kebijakan Harga", th_qty: "Jml",
+    th_cap: "Modal Teralokasi", th_util: "Utilitas / Biaya", th_const: "Kendala Batas", th_rem: "Hapus",
+    panel_ledger_title: "Buku Besar Audit Kriptografi Berantai (SHA-256)",
+    btn_tamper: "⚠ Simulasi Manipulasi SQLite", btn_verify: "✓ Verifikasi Rantai SHA-256",
+    th_time: "Waktu (UTC)", th_role: "Peran", th_event: "Peristiwa", th_payload: "Payload Keputusan Tersegel",
+    modal_title: "⚙ Pengaturan Bahasa & Multi-Mata Uang Global",
+    set_lang_lbl: "Bahasa Antarmuka", set_curr_lbl: "Mata Uang Tampilan",
+    fx_rate_title: "Kurs Tukar (1 USD → Mata Uang Terpilih)", fx_custom_lbl: "Nilai Kurs Aktif (Dapat Diedit Manual)",
+    btn_done: "✓ Terapkan & Tutup", brief_tag: "RINGKASAN INTELIJEN STRATEGIS"
+  },
+  ja: {
+    btn_sim: "▶ シミュレーション", btn_seal: "🔒 SHA-256 確定", btn_settings: "⚙ 設定", btn_reset: "↺ リセット",
+    kpi_cap_title: "配分済み運転資本", kpi_margin_title: "最適化月次マージン",
+    kpi_twin_title: "6ヶ月耐久スコア", kpi_ledger_title: "SHA-256 監査チェーン",
+    panel_controls_title: "ソルバー・ストレス制御", chip_live: "稼働中",
+    preset_normal: "通常運用", preset_supply: "供給ショック", preset_stag: "スタグフレーション", preset_black: "ブラックスワン",
+    lbl_budget: "運転資本上限", lbl_shock: "月次コスト上昇ショック",
+    lbl_drift: "月次ベンダーリスク上昇", lbl_haircut: "危機時予算削減率",
+    lbl_weight: "リスク回避ウェイト", lbl_override: "CONTROLLER権限: REDゾーンSKUのロック解除",
+    lbl_dist: "SKU別資本配分比率", panel_twin_title: "デジタルツイン — 6ヶ月マージン・流動性推移予測",
+    leg_base: "基準マージン (/月)", leg_stress: "ストレス下マージン (/月)",
+    leg_comp: "マージン圧縮 (<65%)", leg_breach: "資本下限突破",
+    panel_matrix_title: "インタラクティブSKUポートフォリオ・多目的資本配分マトリクス",
+    btn_import: "⬆ JSON読込", btn_export: "⬇ JSON出力", btn_add_sku: "+ SKU追加",
+    th_sku: "SKU・部品名", th_comp: "部品名", th_guardrail: "ガードレール", th_cost: "単位原価",
+    th_base: "現行価格", th_floor: "推奨下限価格", th_policy: "価格ポリシー", th_qty: "数量",
+    th_cap: "配分資本", th_util: "効用/原価", th_const: "制約条件", th_rem: "削除",
+    panel_ledger_title: "暗号化ハッシュチェーン監査台帳 (SHA-256)",
+    btn_tamper: "⚠ SQLite改ざんテスト", btn_verify: "✓ SHA-256チェーン検証",
+    th_time: "タイムスタンプ (UTC)", th_role: "権限ロール", th_event: "イベント", th_payload: "封印済み決定ペイロード",
+    modal_title: "⚙ 多言語・多通貨グローバル設定",
+    set_lang_lbl: "表示言語", set_curr_lbl: "表示通貨",
+    fx_rate_title: "為替レート (1 USD → 選択通貨)", fx_custom_lbl: "適用レート (手動上書き可能)",
+    btn_done: "✓ 適用して閉じる", brief_tag: "戦略インテリジェンス要約"
+  },
+  zh: {
+    btn_sim: "▶ 模拟推演", btn_seal: "🔒 SHA-256 签章", btn_settings: "⚙ 全局设置", btn_reset: "↺ 重置",
+    kpi_cap_title: "已配置营运资金", kpi_margin_title: "校准后月度利润",
+    kpi_twin_title: "6个月数字孪生生存分", kpi_ledger_title: "SHA-256 审计链",
+    panel_controls_title: "求解器与压力测试控制", chip_live: "实时引擎",
+    preset_normal: "常规运营", preset_supply: "供应链冲击", preset_stag: "滞胀危机", preset_black: "黑天鹅事件",
+    lbl_budget: "营运资金上限", lbl_shock: "月度成本通胀冲击",
+    lbl_drift: "月度供应商风险漂移", lbl_haircut: "危机预算削减比例",
+    lbl_weight: "风险厌恶权重", lbl_override: "CONTROLLER 越权: 解锁 RED 警戒线 SKU",
+    lbl_dist: "SKU 资金分配比例", panel_twin_title: "What-If 数字孪生 — 6个月利润与流动性轨迹",
+    leg_base: "基准利润 (/月)", leg_stress: "压力情景利润 (/月)",
+    leg_comp: "利润压缩 (<65%)", leg_breach: "资金底线击穿",
+    panel_matrix_title: "交互式 SKU 组合与多目标资金分配矩阵",
+    btn_import: "⬆ 导入 JSON", btn_export: "⬇ 导出 JSON", btn_add_sku: "+ 添加 SKU",
+    th_sku: "SKU 与组件", th_comp: "组件名称", th_guardrail: "风控区", th_cost: "单位成本",
+    th_base: "当前价格", th_floor: "校准底价", th_policy: "定价策略", th_qty: "数量",
+    th_cap: "分配资金", th_util: "效用/成本", th_const: "约束条件", th_rem: "移除",
+    panel_ledger_title: "加密哈希链式审计账本 (SHA-256)",
+    btn_tamper: "⚠ 模拟 SQLite 篡改", btn_verify: "✓ 验证 SHA-256 链",
+    th_time: "时间戳 (UTC)", th_role: "角色", th_event: "事件类型", th_payload: "已封装决策数据",
+    modal_title: "⚙ 多语言与多币种汇率设置",
+    set_lang_lbl: "界面语言", set_curr_lbl: "显示货币",
+    fx_rate_title: "汇率换算 (1 USD → 所选货币)", fx_custom_lbl: "当前有效汇率 (支持手动修改)",
+    btn_done: "✓ 应用并关闭", brief_tag: "战略智能简报"
+  }
+};
 
 const DEFAULT_SKUS = [
   { sku_id: "SKU-IND-101", sku_name: "Industrial PLC Logic Module", unit_cost: 120, expected_unit_margin: 18, vendor_risk_index: 0.15, var_ratio: 0.22, guardrail_zone: "YELLOW", min_qty: 2, max_qty: 15 },
@@ -428,9 +607,34 @@ let portfolio = [];
 let auditChain = [];
 let corruptedSeq = null;
 let lastReport = null;
+let prefs = {
+  lang: "en",
+  currency: "USD",
+  rates: { USD: 1.0, IDR: 16250.0, JPY: 154.5, EUR: 0.92, SGD: 1.34, GBP: 0.79 },
+  fxTimestamp: null
+};
+
+function fmtMoney(usdAmount, compact = false) {
+  const curr = prefs.currency || "USD";
+  const meta = CURRENCY_META[curr] || CURRENCY_META.USD;
+  const rate = prefs.rates[curr] || meta.defaultRate;
+  const val = usdAmount * rate;
+  return new Intl.NumberFormat(meta.locale, {
+    style: "currency",
+    currency: curr,
+    notation: compact && Math.abs(val) >= 1_000_000 ? "compact" : "standard",
+    minimumFractionDigits: compact ? 0 : meta.decimals,
+    maximumFractionDigits: compact ? 1 : meta.decimals
+  }).format(val);
+}
+
+function activeRate() {
+  const curr = prefs.currency || "USD";
+  return prefs.rates[curr] || CURRENCY_META[curr].defaultRate;
+}
 
 function saveLocalState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ portfolio, auditChain })); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ portfolio, auditChain, prefs })); } catch (e) {}
 }
 
 function loadLocalState() {
@@ -438,6 +642,9 @@ function loadLocalState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      if (parsed.prefs) {
+        prefs = { ...prefs, ...parsed.prefs, rates: { ...prefs.rates, ...(parsed.prefs.rates || {}) } };
+      }
       if (Array.isArray(parsed.portfolio) && parsed.portfolio.length) {
         portfolio = parsed.portfolio;
         auditChain = Array.isArray(parsed.auditChain) ? parsed.auditChain : [];
@@ -448,6 +655,88 @@ function loadLocalState() {
   portfolio = DEFAULT_SKUS.map(s => ({ ...s }));
   auditChain = [];
   return false;
+}
+
+function applyTranslations() {
+  const dict = I18N[prefs.lang] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.getElementById("btnSimulate").textContent = dict.btn_sim;
+  document.getElementById("btnCommit").textContent = dict.btn_seal;
+  document.getElementById("btnSettings").textContent = dict.btn_settings;
+  document.getElementById("btnReset").textContent = dict.btn_reset;
+  document.getElementById("briefTag").textContent = dict.brief_tag;
+
+  const curr = prefs.currency;
+  document.getElementById("lblFormCost").textContent = `Unit Cost (${curr})`;
+  document.getElementById("lblFormMargin").textContent = `Margin (${curr})`;
+  document.getElementById("fxHeaderBadge").textContent = `${curr} • ${activeRate().toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+}
+
+function openSettings() {
+  document.getElementById("setLang").value = prefs.lang;
+  document.getElementById("setCurrency").value = prefs.currency;
+  document.getElementById("setCustomRate").value = activeRate();
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function closeSettings() {
+  document.getElementById("settingsModal").classList.remove("open");
+}
+
+function onSettingsChanged() {
+  prefs.lang = document.getElementById("setLang").value;
+  applyTranslations();
+  saveLocalState();
+  runStrategicCycle(false);
+}
+
+function onCurrencySelect() {
+  prefs.currency = document.getElementById("setCurrency").value;
+  document.getElementById("setCustomRate").value = activeRate();
+  applyTranslations();
+  onSliderInput();
+  saveLocalState();
+}
+
+function onCustomRateInput() {
+  const v = parseFloat(document.getElementById("setCustomRate").value);
+  if (v > 0) {
+    prefs.rates[prefs.currency] = v;
+    document.getElementById("fxStatusText").textContent = `Custom manual override active: 1 USD = ${v} ${prefs.currency}`;
+    applyTranslations();
+    onSliderInput();
+    saveLocalState();
+  }
+}
+
+async function fetchLiveRates() {
+  const btn = document.getElementById("btnSyncFx");
+  const statusEl = document.getElementById("fxStatusText");
+  btn.disabled = true;
+  statusEl.textContent = "Fetching live market FX rates (USD base)...";
+  try {
+    const resp = await fetch("https://open.er-api.com/v6/latest/USD");
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (data && data.rates) {
+      for (const code of Object.keys(CURRENCY_META)) {
+        if (data.rates[code]) prefs.rates[code] = Number(data.rates[code]);
+      }
+      prefs.fxTimestamp = data.time_last_update_utc || new Date().toUTCString();
+      document.getElementById("setCustomRate").value = activeRate();
+      statusEl.textContent = `Synced live market rates (${prefs.fxTimestamp}). 1 USD = ${activeRate()} ${prefs.currency}`;
+      applyTranslations();
+      onSliderInput();
+      saveLocalState();
+    }
+  } catch (err) {
+    statusEl.textContent = `Offline / API unreachable (${err.message}). Using cached FX rates.`;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function sha256(str) {
@@ -469,7 +758,8 @@ function applyPreset(key, btnEl) {
 }
 
 function onSliderInput() {
-  document.getElementById("valBudget").textContent = `$${Number(document.getElementById("inBudget").value).toLocaleString()}`;
+  const usdBudget = Number(document.getElementById("inBudget").value);
+  document.getElementById("valBudget").textContent = fmtMoney(usdBudget);
   document.getElementById("valShock").textContent = `${Number(document.getElementById("inShock").value).toFixed(1)}%`;
   document.getElementById("valDrift").textContent = `+${Number(document.getElementById("inDrift").value).toFixed(3)}`;
   document.getElementById("valHaircut").textContent = `${document.getElementById("inHaircut").value}%`;
@@ -494,11 +784,12 @@ function addCustomSku(e) {
     setBrief(`Duplicate SKU ID "${id}". Choose a unique identifier.`, true);
     return;
   }
+  const rate = activeRate();
   portfolio.push({
     sku_id: id,
     sku_name: document.getElementById("newName").value.trim(),
-    unit_cost: parseFloat(document.getElementById("newCost").value),
-    expected_unit_margin: parseFloat(document.getElementById("newMargin").value),
+    unit_cost: parseFloat(document.getElementById("newCost").value) / rate,
+    expected_unit_margin: parseFloat(document.getElementById("newMargin").value) / rate,
     vendor_risk_index: parseFloat(document.getElementById("newVRisk").value),
     var_ratio: parseFloat(document.getElementById("newVar").value),
     guardrail_zone: document.getElementById("newZone").value,
@@ -585,7 +876,7 @@ async function runStrategicCycle(commit) {
 
   const check = await checkChainIntegrity();
   if (!check.isValid) {
-    setBrief(`EXECUTION HALTED: Cryptographic hash tampering detected at Block #${check.corruptedSeq}. Click Reset or Verify.`, true);
+    setBrief(`EXECUTION HALTED: Cryptographic hash tampering detected at Block #${check.corruptedSeq}.`, true);
     return;
   }
 
@@ -612,7 +903,7 @@ async function runStrategicCycle(commit) {
 
   // Module 2: Digital Twin 6M Trajectory
   const stressedBudget = budget * (1 - haircut);
-  document.getElementById("stressedBudgetChip").textContent = `STRESSED CAP: $${Math.round(stressedBudget).toLocaleString()}`;
+  document.getElementById("stressedBudgetChip").textContent = `STRESSED CAP: ${fmtMoney(stressedBudget, true)}`;
 
   let simSkus = calibrated.map(s => ({ ...s }));
   const timeline = [];
@@ -642,13 +933,13 @@ async function runStrategicCycle(commit) {
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
   const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
 
-  // Render KPIs
-  document.getElementById("kpiCap").textContent = `$${opt.totalCapital.toFixed(2)}`;
-  document.getElementById("kpiUtil").textContent = `${budget > 0 ? ((opt.totalCapital / budget) * 100).toFixed(1) : 0}% utilization of $${budget.toLocaleString()}`;
-  document.getElementById("kpiMargin").textContent = `$${opt.totalMargin.toFixed(2)}`;
-  document.getElementById("kpiPricing").textContent = `${repriced} of ${calibrated.length} SKUs floor-calibrated`;
+  // Render KPIs in active currency
+  document.getElementById("kpiCap").textContent = fmtMoney(opt.totalCapital);
+  document.getElementById("kpiUtil").textContent = `${budget > 0 ? ((opt.totalCapital / budget) * 100).toFixed(1) : 0}% / ${fmtMoney(budget)}`;
+  document.getElementById("kpiMargin").textContent = fmtMoney(opt.totalMargin);
+  document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   document.getElementById("kpiSurvival").textContent = `${survival} / 100`;
-  document.getElementById("kpiErosion").textContent = `6M Erosion: $${erosion.toFixed(2)} (${erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(erosion, true)} (${erosionPct.toFixed(1)}%)`;
 
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
@@ -659,34 +950,40 @@ async function runStrategicCycle(commit) {
 
   const topSku = opt.allocations.slice().sort((a, b) => b.cap - a.cap)[0];
   const briefMsg = opt.status === "INFEASIBLE_BUDGET"
-    ? `CRITICAL DEFICIT: Working capital ($${budget}) is below mandatory SKU floor commitments. Increase budget ceiling or reduce minimum quantities.`
-    : `Solver deployed $${opt.totalCapital.toFixed(2)} (${((opt.totalCapital / budget) * 100).toFixed(1)}%), prioritizing ${topSku ? topSku.sku_id : "N/A"} ($${topSku ? topSku.cap.toFixed(0) : 0}). Under ${(shock * 100).toFixed(1)}%/mo cost shock & ${(haircut * 100).toFixed(0)}% budget haircut, 6M survival score is ${survival}/100${firstBreach ? ` (liquidity breach at Month ${firstBreach})` : " (zero liquidity breaches)"}.`;
+    ? `CRITICAL DEFICIT: Working capital (${fmtMoney(budget)}) is below mandatory SKU floor commitments.`
+    : `Solver deployed ${fmtMoney(opt.totalCapital)} (${((opt.totalCapital / budget) * 100).toFixed(1)}%), prioritizing ${topSku ? topSku.sku_id : "N/A"} (${topSku ? fmtMoney(topSku.cap) : fmtMoney(0)}). Under ${(shock * 100).toFixed(1)}%/mo cost shock & ${(haircut * 100).toFixed(0)}% haircut, 6M survival is ${survival}/100${firstBreach ? ` (breach at Month ${firstBreach})` : ""}.`;
 
   if (commit) {
     const seq = auditChain.length + 1;
     const ts = new Date().toISOString();
     const prevHash = auditChain.length ? auditChain[auditChain.length - 1].entryHash : GENESIS;
-    const payloadStr = JSON.stringify({ budget, deployed: Number(opt.totalCapital.toFixed(2)), margin: Number(opt.totalMargin.toFixed(2)), survival });
+    const payloadStr = JSON.stringify({
+      currency: prefs.currency,
+      fx_rate: activeRate(),
+      deployed_usd: Number(opt.totalCapital.toFixed(2)),
+      margin_usd: Number(opt.totalMargin.toFixed(2)),
+      survival
+    });
     const entryHash = await sha256(`${seq}|${ts}|${role}|ALLOCATION_COMMITTED|${payloadStr}|${prevHash}`);
     auditChain.push({ seq, ts, role, event: "ALLOCATION_COMMITTED", payloadStr, prevHash, entryHash });
     saveLocalState();
     await verifyChain(true);
     setBrief(`SEALED BLOCK #${seq}: ${briefMsg}`, false);
-    document.getElementById("modeChip").textContent = "COMMITTED • SHA-256";
+    document.getElementById("modeChip").textContent = `COMMITTED • ${prefs.currency}`;
   } else {
     setBrief(briefMsg, opt.status === "INFEASIBLE_BUDGET");
-    document.getElementById("modeChip").textContent = `DRY-RUN (${role})`;
+    document.getElementById("modeChip").textContent = `DRY-RUN • ${prefs.currency}`;
   }
 }
 
 function renderDistributionBar(allocations, budget, unallocated) {
   const bar = document.getElementById("capBar");
   const leg = document.getElementById("capLegend");
-  document.getElementById("lblUnalloc").textContent = `Cash Buffer: $${unallocated.toFixed(0)}`;
+  document.getElementById("lblUnalloc").textContent = `Buffer: ${fmtMoney(unallocated, true)}`;
   if (!allocations.length || budget <= 0) { bar.innerHTML = ""; leg.innerHTML = ""; return; }
   bar.innerHTML = allocations.map((a, idx) => {
     const pct = (a.cap / budget) * 100;
-    return `<div class="cap-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${a.sku_id}: $${a.cap.toFixed(2)} (${pct.toFixed(1)}%)"></div>`;
+    return `<div class="cap-seg" style="width:${pct}%;background:${PALETTE[idx % PALETTE.length]}" title="${a.sku_id}: ${fmtMoney(a.cap)} (${pct.toFixed(1)}%)"></div>`;
   }).join("");
   leg.innerHTML = allocations.map((a, idx) => `
     <span><i class="swatch" style="background:${PALETTE[idx % PALETTE.length]}"></i>${a.sku_id} (${((a.cap / budget) * 100).toFixed(0)}%)</span>
@@ -708,16 +1005,16 @@ function renderSkuTable(allocations) {
   tbody.innerHTML = allocations.map(a => `
     <tr>
       <td><strong>${a.sku_id}</strong><br><span style="color:var(--muted);font-size:0.75rem">${a.sku_name}</span></td>
-      <td><button class="badge ${a.guardrail_zone}" onclick="cycleSkuZone('${a.sku_id}')" title="Click to toggle guardrail zone">${a.guardrail_zone} ↻</button></td>
-      <td class="mono">$${a.unit_cost.toFixed(2)}</td>
-      <td class="mono">$${a.basePrice.toFixed(2)}</td>
-      <td class="mono" style="color:var(--cyan);font-weight:700;">$${a.effPrice.toFixed(2)}</td>
+      <td><button class="badge ${a.guardrail_zone}" onclick="cycleSkuZone('${a.sku_id}')">${a.guardrail_zone} ↻</button></td>
+      <td class="mono">${fmtMoney(a.unit_cost)}</td>
+      <td class="mono">${fmtMoney(a.basePrice)}</td>
+      <td class="mono" style="color:var(--cyan);font-weight:700;">${fmtMoney(a.effPrice)}</td>
       <td><span class="badge ${policyBadgeClass(a.policyAction)}">${a.policyAction}</span></td>
       <td><strong>${a.qty}</strong></td>
-      <td class="mono">$${a.cap.toFixed(2)}</td>
+      <td class="mono">${fmtMoney(a.cap)}</td>
       <td class="mono">${a.u.toFixed(4)}</td>
       <td class="mono">${a.constraint}</td>
-      <td><button class="btn-danger btn-sm" onclick="removeSku('${a.sku_id}')" title="Remove SKU">✕</button></td>
+      <td><button class="btn-danger btn-sm" onclick="removeSku('${a.sku_id}')">✕</button></td>
     </tr>
   `).join("");
 }
@@ -728,8 +1025,8 @@ function renderMonthStrip(baseline, timeline) {
     const deltaPct = baseline > 0 ? (((t.margin - baseline) / baseline) * 100).toFixed(0) : 0;
     return `
       <div class="m-tile ${t.feasible ? '' : 'breach'}">
-        <div class="m-head"><span>MONTH ${t.month}</span><span>${t.feasible ? `${deltaPct}%` : 'BREACH'}</span></div>
-        <div class="m-val" style="color:${t.feasible ? '#f1f5f9' : '#fda4af'}">$${Math.round(t.margin)}</div>
+        <div class="m-head"><span>M${t.month}</span><span>${t.feasible ? `${deltaPct}%` : 'BREACH'}</span></div>
+        <div class="m-val" style="color:${t.feasible ? '#f1f5f9' : '#fda4af'}">${fmtMoney(t.margin, true)}</div>
         <div class="m-sub">${t.redCnt} RED SKU${t.redCnt === 1 ? '' : 's'}</div>
       </div>
     `;
@@ -738,7 +1035,7 @@ function renderMonthStrip(baseline, timeline) {
 
 function renderTwinSvg(baseline, timeline) {
   const svg = document.getElementById("twinSvg");
-  const W = 780, H = 215, padL = 56, padR = 24, padT = 20, padB = 30;
+  const W = 820, H = 215, padL = 74, padR = 24, padT = 20, padB = 30;
   const maxVal = Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100);
   const pW = W - padL - padR, pH = H - padT - padB;
   const xOf = i => padL + (i / 5) * pW;
@@ -748,7 +1045,7 @@ function renderTwinSvg(baseline, timeline) {
   for (let i = 0; i <= 4; i++) {
     const val = (maxVal / 4) * i, y = yOf(val);
     grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#243147" stroke-dasharray="3,3" />`;
-    grid += `<text x="${padL - 8}" y="${y + 4}" fill="#8b9bb4" font-size="11" text-anchor="end">$${Math.round(val)}</text>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" fill="#8b9bb4" font-size="11" text-anchor="end">${fmtMoney(val, true)}</text>`;
   }
   const by = yOf(baseline);
   const baseLine = `<line x1="${padL}" y1="${by}" x2="${W - padR}" y2="${by}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" />`;
@@ -760,8 +1057,8 @@ function renderTwinSvg(baseline, timeline) {
     const col = !t.feasible ? "#f43f5e" : (t.margin < baseline * 0.65 ? "#f59e0b" : "#10b981");
     return `
       <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#111827" stroke-width="2" />
-      <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">$${Math.round(t.margin)}</text>
-      <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">Month ${t.month}</text>
+      <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">${fmtMoney(t.margin, true)}</text>
+      <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">M${t.month}</text>
     `;
   }).join("");
 
@@ -817,7 +1114,7 @@ function simulateTamper() {
     setBrief("Seal at least one block as CONTROLLER before simulating a tamper attack.", true);
     return;
   }
-  auditChain[0].payloadStr = auditChain[0].payloadStr.replace(/"deployed":[^,}]+/, '"deployed":999999.99');
+  auditChain[0].payloadStr = auditChain[0].payloadStr.replace(/"deployed_usd":[^,}]+/, '"deployed_usd":999999.99');
   verifyChain(false);
 }
 
@@ -849,27 +1146,34 @@ function setBrief(text, isDanger) {
 function exportReport(fmt) {
   if (!lastReport) return;
   const r = lastReport;
+  const curr = prefs.currency;
+  const rate = activeRate();
   let data = "", name = "", type = "text/plain";
   if (fmt === "csv") {
-    name = "tier5_allocation_matrix.csv"; type = "text/csv";
+    name = `tier5_allocation_${curr}.csv`; type = "text/csv";
     data = [
-      ["SKU_ID", "Name", "Zone", "Cost", "Floor_Price", "Policy", "Qty", "Capital", "Utility_Per_Dollar", "Constraint"].join(","),
-      ...r.opt.allocations.map(a => [a.sku_id, `"${a.sku_name}"`, a.guardrail_zone, a.unit_cost.toFixed(2), a.effPrice.toFixed(2), a.policyAction, a.qty, a.cap.toFixed(2), a.u.toFixed(4), a.constraint].join(","))
+      ["SKU_ID", "Name", "Zone", `Cost_${curr}`, `Floor_Price_${curr}`, "Policy", "Qty", `Capital_${curr}`, "Utility_Per_Dollar", "Constraint"].join(","),
+      ...r.opt.allocations.map(a => [
+        a.sku_id, `"${a.sku_name}"`, a.guardrail_zone,
+        (a.unit_cost * rate).toFixed(2), (a.effPrice * rate).toFixed(2),
+        a.policyAction, a.qty, (a.cap * rate).toFixed(2), a.u.toFixed(4), a.constraint
+      ].join(","))
     ].join("\n");
   } else {
-    name = "tier5_executive_report.md";
+    name = `tier5_executive_report_${curr}.md`;
     data = [
-      `# Tier-5 Strategic Intelligence Executive Report (v1.3.0)`,
+      `# Tier-5 Strategic Intelligence Executive Report (v1.4.0)`,
       `- **Timestamp (UTC):** ${new Date().toISOString()}`,
+      `- **Display Currency:** ${curr} (FX Rate: 1 USD = ${rate} ${curr})`,
       `- **Governance Role:** ${r.role}`,
-      `- **Capital Deployed:** $${r.opt.totalCapital.toFixed(2)} / $${r.budget.toFixed(2)}`,
-      `- **Expected Monthly Margin:** $${r.opt.totalMargin.toFixed(2)}`,
+      `- **Capital Deployed:** ${fmtMoney(r.opt.totalCapital)} / ${fmtMoney(r.budget)}`,
+      `- **Expected Monthly Margin:** ${fmtMoney(r.opt.totalMargin)}`,
       `- **6M Digital Twin Survival Score:** ${r.survival}/100 (Erosion: ${r.erosionPct.toFixed(1)}%)`,
       `- **SHA-256 Audit Chain:** ${auditChain.length} blocks (${corruptedSeq ? "CORRUPTED" : "VERIFIED"})`,
       ``,
       `| SKU | Zone | Cost | Floor Price | Policy | Qty | Capital | Constraint |`,
       `| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |`,
-      ...r.opt.allocations.map(a => `| ${a.sku_id} | ${a.guardrail_zone} | $${a.unit_cost.toFixed(2)} | $${a.effPrice.toFixed(2)} | ${a.policyAction} | ${a.qty} | $${a.cap.toFixed(2)} | ${a.constraint} |`)
+      ...r.opt.allocations.map(a => `| ${a.sku_id} | ${a.guardrail_zone} | ${fmtMoney(a.unit_cost)} | ${fmtMoney(a.effPrice)} | ${a.policyAction} | ${a.qty} | ${fmtMoney(a.cap)} | ${a.constraint} |`)
     ].join("\n");
   }
   const a = document.createElement("a");
@@ -928,6 +1232,7 @@ async function factoryReset() {
 
 (async function init() {
   const restored = loadLocalState();
+  applyTranslations();
   onSliderInput();
   onRoleChange();
   if (!restored || !auditChain.length) {
