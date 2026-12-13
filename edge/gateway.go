@@ -138,7 +138,20 @@ go hub.startCollector(3 * time.Second)
 
 http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 enableCORS(w)
-fmt.Fprint(w, `{"status":"OK","service":"erp-edge-telemetry-go","version":"1.7.1"}`)
+fmt.Fprint(w, `{"status":"OK","service":"erp-edge-telemetry-go","version":"3.0.0"}`)
+})
+
+http.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
+hub.mu.RLock()
+snap := hub.latest
+hub.mu.RUnlock()
+w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+fmt.Fprintf(w, "# HELP erp_edge_inflation_shock_pct Current cluster inflation shock\n")
+fmt.Fprintf(w, "# TYPE erp_edge_inflation_shock_pct gauge\nerp_edge_inflation_shock_pct %.2f\n", snap.InflationShock)
+fmt.Fprintf(w, "# HELP erp_edge_vendor_risk_drift Current vendor drift index\n")
+fmt.Fprintf(w, "# TYPE erp_edge_vendor_risk_drift gauge\nerp_edge_vendor_risk_drift %.4f\n", snap.VendorRiskDrift)
+fmt.Fprintf(w, "# HELP erp_edge_active_nodes Active industrial edge nodes\n")
+fmt.Fprintf(w, "# TYPE erp_edge_active_nodes gauge\nerp_edge_active_nodes %d\n", snap.ActiveNodes)
 })
 
 http.HandleFunc("/telemetry/stream", func(w http.ResponseWriter, r *http.Request) {

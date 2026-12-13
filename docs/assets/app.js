@@ -665,6 +665,7 @@ async function runStrategicCycle(commit) {
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
   renderRiskQuadrant(opt.allocations);
+  updateNpvIndicator();
   updateScenarioDelta();
   renderTwinSvg(opt.totalMargin, twin.timeline);
   renderMonthStrip(opt.totalMargin, twin.timeline);
@@ -1242,3 +1243,87 @@ async function syncSkusToBackend() {
     });
   } catch (e) {}
 }
+
+
+// === v3.0.0 Autonomous Auto-Mitigation, 12M NPV Forecast, Audit Search & Hotkeys ===
+let horizonMonths = 6;
+
+function toggleHorizonMonths() {
+  horizonMonths = horizonMonths === 6 ? 12 : 6;
+  const btn = document.getElementById("btnHorizonToggle");
+  if (btn) btn.textContent = `Horizon: ${horizonMonths}M`;
+  runEngine();
+}
+
+function applyAutoMitigation() {
+  let fixedCount = 0;
+  state.skus.forEach(s => {
+    const riskScore = (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100;
+    if (riskScore >= 52 && s.guardrail_zone !== "RED") {
+      s.guardrail_zone = "RED";
+      fixedCount++;
+    } else if (riskScore >= 30 && s.guardrail_zone === "GREEN") {
+      s.guardrail_zone = "YELLOW";
+      fixedCount++;
+    }
+    const minSafePrice = Number((s.unit_cost * (1 + s.vendor_risk_index * 0.85 + 0.18)).toFixed(2));
+    if (s.base_price < minSafePrice) {
+      s.base_price = minSafePrice;
+      fixedCount++;
+    }
+  });
+  saveLocalState();
+  if (typeof syncSkusToBackend === "function") syncSkusToBackend();
+  runEngine();
+  setBrief(`🤖 Autonomous Mitigation applied (${fixedCount} guardrail/floor adjustments) — Portfolio risk posture hardened!`, false);
+}
+
+function updateNpvIndicator() {
+  const pill = document.getElementById("npvPill");
+  if (!pill || !lastReport) return;
+  const cap = lastReport.opt.totalCapital || 1;
+  const mMargin = lastReport.opt.totalMargin || 0;
+  const inf = lastReport.inf / 100;
+  let cum = -cap;
+  for (let m = 1; m <= horizonMonths; m++) {
+    cum += mMargin * Math.max(0.25, Math.pow(1 - inf, m - 1));
+  }
+  const rowc = ((cum + cap) / cap * 100).toFixed(1);
+  pill.textContent = `${horizonMonths}M Net Cashflow: ${fmtMoney(cum, true)} | ROWC: ${rowc}%`;
+}
+
+function filterAuditLedger(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const rows = document.querySelectorAll("#ledgerBody tr");
+  rows.forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+function exportFullJsonBundle() {
+  const bundle = {
+    engine: "erp-strat-engine",
+    version: "3.0.0",
+    exported_at_utc: new Date().toISOString(),
+    state,
+    audit_chain: auditChain
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `erp-strat-engine-v3-bundle-${Date.now()}.json`;
+  a.click();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "?") {
+    alert("ERP Strat Engine v3.0.0 Hotkeys:\n• Ctrl+K / Cmd+K : Command Palette\n• S : Run Simulation\n• M : Run 100x Monte Carlo\n• P : Pin/Unpin Baseline A/B\n• ? : Show Hotkeys");
+  } else if (e.key.toLowerCase() === "s") {
+    runEngine();
+  } else if (e.key.toLowerCase() === "m") {
+    runMonteCarlo();
+  } else if (e.key.toLowerCase() === "p" && typeof togglePinScenario === "function") {
+    togglePinScenario();
+  }
+});

@@ -70,3 +70,22 @@ VALUES
 -- Index for Fast Time-Series & Role Governance Queries
 CREATE INDEX IF NOT EXISTS idx_ledger_role_time ON strategic_audit_ledger (actor_role, committed_at_utc DESC);
 CREATE INDEX IF NOT EXISTS idx_sku_guardrail_zone ON sku_master (guardrail_zone);
+
+-- v3.0.0 Cognitive Anomaly Log & Executive KPI Summary View
+CREATE TABLE IF NOT EXISTS anomaly_alerts (
+    alert_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    detected_at_utc TEXT NOT NULL,
+    sku_id TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    composite_risk_score REAL NOT NULL,
+    recommended_mitigation TEXT NOT NULL
+);
+
+CREATE VIEW IF NOT EXISTS v_executive_kpi_summary AS
+SELECT
+    COUNT(*) AS total_skus,
+    ROUND(SUM(unit_cost_usd * min_qty), 2) AS mandatory_floor_capital_usd,
+    ROUND(AVG(vendor_risk_index), 3) AS avg_vendor_risk,
+    ROUND(AVG(var_ratio), 3) AS avg_var_ratio,
+    SUM(CASE WHEN guardrail_zone = 'RED' THEN 1 ELSE 0 END) AS red_zone_sku_count
+FROM sku_master;

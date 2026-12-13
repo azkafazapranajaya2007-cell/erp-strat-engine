@@ -283,3 +283,21 @@
   background: var(--surface-2); border: 1px solid var(--border);
 }
 @media (max-width: 780px) { .quadrant-box { grid-template-columns: 1fr; } }
+
+
+/* === v3.0.0 Cognitive Co-Pilot Bar, 12M Horizon & Audit Search === */
+.copilot-actions-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(59, 130, 246, 0.10));
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+.npv-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7; font-size: 0.75rem; font-weight: 700; font-family: monospace;
+}
+.audit-search-input {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; min-width: 210px;
+}

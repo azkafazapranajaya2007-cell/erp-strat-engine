@@ -9,6 +9,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict
 from app.engine.sensitivity import analyze_portfolio_sensitivity
+from app.engine.anomaly_detector import detect_sku_anomalies
+from app.engine.cashflow_forecaster import forecast_cashflow_horizon
+from app.engine.executive_brief import generate_board_brief
 from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,7 +49,7 @@ def dispatch_to_command_center(bridge_packet: Dict[str, Any]) -> str:
         req = urllib.request.Request(
             COMMAND_CENTER_WEBHOOK,
             data=json.dumps(bridge_packet).encode("utf-8"),
-            headers={"Content-Type": "application/json", "X-Source-Engine": "erp-strat-engine-v1.8.0"},
+            headers={"Content-Type": "application/json", "X-Source-Engine": "erp-strat-engine-v3.0.0"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=1.2) as resp:
@@ -86,7 +89,7 @@ def seal_ledger_entry(role: str, human_rationale: str, payload: Dict[str, Any]) 
 
         bridge_packet = {
             "source": "erp-strat-engine",
-            "version": "1.8.0",
+            "version": "3.0.0",
             "event_type": "STRATEGIC_ALLOCATION_SEALED",
             "seq_id": next_seq,
             "timestamp_utc": ts_utc,
@@ -131,7 +134,7 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
         if path == "/api/v1/health":
             self._send_json(HTTPStatus.OK, {
                 "status": "OK",
-                "version": "1.8.0",
+                "version": "3.0.0",
                 "runtime": "python-stdlib-zero-deps",
                 "sqlite_warehouse": DB_PATH.name,
                 "command_center_bridge": "/api/v1/command-center/bridge",
@@ -160,6 +163,31 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
                     "latest_sealed_decision": dict(latest) if latest else None,
                     "sku_risk_exposure": exposure,
                 })
+            finally:
+                conn.close()
+            return
+
+        if path == "/api/v1/cognitive/brief":
+            conn = get_db()
+            try:
+                skus = [
+                    {
+                        "sku_id": r["sku_id"],
+                        "sku_name": r["sku_name"],
+                        "unit_cost": r["unit_cost_usd"],
+                        "expected_unit_margin": r["expected_margin_usd"],
+                        "vendor_risk_index": r["vendor_risk_index"],
+                        "var_ratio": r["var_ratio"],
+                        "guardrail_zone": r["guardrail_zone"],
+                        "min_qty": r["min_qty"],
+                        "max_qty": r["max_qty"],
+                    }
+                    for r in conn.execute("SELECT * FROM sku_master").fetchall()
+                ]
+                sens = analyze_portfolio_sensitivity(skus, budget=2000.0)
+                anom = detect_sku_anomalies(skus)
+                cf = forecast_cashflow_horizon(deployed_capital=1970.0, monthly_margin=898.56, horizon_months=12)
+                self._send_json(HTTPStatus.OK, generate_board_brief(sens, anom, cf))
             finally:
                 conn.close()
             return
