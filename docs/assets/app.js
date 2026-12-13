@@ -684,7 +684,8 @@ async function runStrategicCycle(commit) {
     saveLocalState();
     await verifyChain(true);
     setBrief(`🔒 Block #${seq} Sealed — ${briefMsg}`, false);
-    document.getElementById("modeChip").textContent = `COMMITTED • ${prefs.currency}`;
+    const bridgeAck = await pushToBackendBridge(role, rationale, JSON.parse(payloadStr));
+    document.getElementById("modeChip").textContent = bridgeAck ? `SQLITE + CC (${bridgeAck.command_center_bridge_status})` : `COMMITTED • ${prefs.currency}`;
 
     const ledgerCard = document.getElementById("ledgerCard");
     ledgerCard.classList.remove("seal-flash");
@@ -1072,3 +1073,38 @@ async function syncEdgeTelemetry() {
   onSliderInput();
   setBrief(`📡 Synced telemetry from ${source}: Shock ${sig.recommended_inflation_shock_pct}%/mo, Risk Drift +${sig.recommended_vendor_risk_drift}, Haircut ${sig.recommended_budget_haircut_pct}%.`, sig.recommended_inflation_shock_pct > 5.5);
 }
+
+
+// === v1.8.0 FastAPI SQLite Warehouse & erp-command-center Live Bridge ===
+const LOCAL_API_BASE = window.location.port === "8080" ? "" : "http://localhost:8080";
+let backendOnline = false;
+
+async function probeBackendWarehouse() {
+  try {
+    const res = await fetch(`${LOCAL_API_BASE}/api/v1/health`, { signal: AbortSignal.timeout(900) });
+    if (res.ok) {
+      backendOnline = true;
+      const chip = document.getElementById("modeChip");
+      if (chip) chip.textContent = "SQLITE + CC BRIDGE";
+    }
+  } catch (e) {
+    backendOnline = false;
+  }
+}
+
+async function pushToBackendBridge(role, rationale, payloadObj) {
+  if (!backendOnline) return null;
+  try {
+    const res = await fetch(`${LOCAL_API_BASE}/api/v1/ledger/seal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role, human_rationale: rationale, payload: payloadObj })
+    });
+    if (res.ok) return await res.json();
+  } catch (e) {}
+  return null;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  probeBackendWarehouse();
+});
