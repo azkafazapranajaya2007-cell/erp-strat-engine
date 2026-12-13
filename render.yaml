@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: erp-strat-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TIER5_DB_PATH
+        value: /tmp/tier5_audit.db
