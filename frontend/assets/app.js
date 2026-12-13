@@ -1213,3 +1213,15 @@ function renderRiskQuadrant(allocations) {
     ${dots}
   `;
 }
+
+
+async function syncSkusToBackend() {
+  if (!backendOnline) return;
+  try {
+    await fetch(`${LOCAL_API_BASE}/api/v1/skus/sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skus: state.skus })
+    });
+  } catch (e) {}
+}

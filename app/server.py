@@ -198,6 +198,35 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/v1/skus/sync":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                skus = body.get("skus", [])
+                conn = get_db()
+                try:
+                    conn.execute("DELETE FROM sku_master")
+                    for s in skus:
+                        conn.execute(
+                            """
+                            INSERT INTO sku_master
+                                (sku_id, sku_name, unit_cost_usd, expected_margin_usd, vendor_risk_index, var_ratio, guardrail_zone, min_qty, max_qty)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                s["sku_id"], s["sku_name"], float(s["unit_cost"]), float(s["expected_unit_margin"]),
+                                float(s["vendor_risk_index"]), float(s["var_ratio"]), s["guardrail_zone"],
+                                int(s.get("min_qty", 1)), int(s.get("max_qty", 15))
+                            ),
+                        )
+                    conn.commit()
+                finally:
+                    conn.close()
+                self._send_json(HTTPStatus.OK, {"status": "SYNCED", "count": len(skus)})
+            except Exception as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"detail": str(exc)})
+            return
+
         if path != "/api/v1/ledger/seal":
             self._send_json(HTTPStatus.NOT_FOUND, {"detail": "Not Found"})
             return
