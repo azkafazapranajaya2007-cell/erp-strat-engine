@@ -1,5 +1,7 @@
 var v4HorizonMonths = 6;
 var v4PinnedBaseline = null;
+var v4HorizonMonths = 6;
+var v4PinnedBaseline = null;
 const STORAGE_KEY = "erp_strat_engine_v160_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
