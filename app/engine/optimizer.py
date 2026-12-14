@@ -254,3 +254,46 @@ class MultiObjectiveAllocationSolver:
             weights=asdict(self.weights),
             allocations=decisions,
         )
+
+
+def exact_bounded_knapsack_dp(
+    items: list,
+    remaining_budget: float,
+    step: float = 1.0,
+) -> list[int]:
+    """Exact Bounded-Knapsack Dynamic Programming helper for tight capital ceilings."""
+    n = len(items)
+    if n == 0 or remaining_budget <= 0:
+        return [0] * n
+    cap = int(remaining_budget // step)
+    dp = [-1e18] * (cap + 1)
+    dp[0] = 0.0
+    choice = [[0] * (cap + 1) for _ in range(n)]
+
+    for idx, (max_extra, unit_cost, unit_val) in enumerate(items):
+        if max_extra <= 0 or unit_val <= 0:
+            continue
+        w_unit = max(1, int(round(unit_cost / step)))
+        new_dp = dp[:]
+        for w in range(cap + 1):
+            if dp[w] < -1e17:
+                continue
+            for q in range(1, max_extra + 1):
+                nw = w + q * w_unit
+                if nw > cap:
+                    break
+                val = dp[w] + q * unit_val
+                if val > new_dp[nw]:
+                    new_dp[nw] = val
+                    choice[idx][nw] = q
+        dp = new_dp
+
+    best_w = max(range(cap + 1), key=lambda w: dp[w])
+    alloc = [0] * n
+    cur_w = best_w
+    for idx in range(n - 1, -1, -1):
+        q = choice[idx][cur_w]
+        alloc[idx] = q
+        if q > 0:
+            cur_w -= q * max(1, int(round(items[idx][1] / step)))
+    return alloc

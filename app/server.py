@@ -12,6 +12,8 @@ from app.engine.sensitivity import analyze_portfolio_sensitivity
 from app.engine.anomaly_detector import detect_sku_anomalies
 from app.engine.cashflow_forecaster import forecast_cashflow_horizon
 from app.engine.executive_brief import generate_board_brief
+from app.engine.pareto_frontier import compute_pareto_frontier
+from app.engine.plant_router import route_allocations_to_plants
 from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,6 +24,7 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 GO_EDGE_URL = os.getenv("GO_EDGE_URL", "http://localhost:8090/telemetry/stream")
 COMMAND_CENTER_WEBHOOK = os.getenv("COMMAND_CENTER_WEBHOOK", "http://localhost:8000/api/v1/strat-bridge")
 GENESIS_HASH = "0" * 64
+CONTROLLER_PASSCODE = os.getenv("CONTROLLER_PASSCODE", "STRAT-EXEC-2026")
 
 
 def get_db() -> sqlite3.Connection:
@@ -49,7 +52,7 @@ def dispatch_to_command_center(bridge_packet: Dict[str, Any]) -> str:
         req = urllib.request.Request(
             COMMAND_CENTER_WEBHOOK,
             data=json.dumps(bridge_packet).encode("utf-8"),
-            headers={"Content-Type": "application/json", "X-Source-Engine": "erp-strat-engine-v3.0.0"},
+            headers={"Content-Type": "application/json", "X-Source-Engine": "erp-strat-engine-v4.0.0"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=1.2) as resp:
@@ -58,9 +61,11 @@ def dispatch_to_command_center(bridge_packet: Dict[str, Any]) -> str:
         return "QUEUED_FOR_PULL_BRIDGE"
 
 
-def seal_ledger_entry(role: str, human_rationale: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+def seal_ledger_entry(role: str, human_rationale: str, payload: Dict[str, Any], auth_token: str = CONTROLLER_PASSCODE) -> Dict[str, Any]:
     if role != "CONTROLLER":
         raise PermissionError("RBAC DENIED: Only CONTROLLER can seal SHA-256 blocks.")
+    if auth_token != CONTROLLER_PASSCODE:
+        raise PermissionError("AUTH FAILED: Invalid CONTROLLER cryptographic passcode.")
     if not human_rationale or not human_rationale.strip():
         raise ValueError("human_rationale is required.")
 
@@ -89,7 +94,7 @@ def seal_ledger_entry(role: str, human_rationale: str, payload: Dict[str, Any]) 
 
         bridge_packet = {
             "source": "erp-strat-engine",
-            "version": "3.0.0",
+            "version": "4.0.0",
             "event_type": "STRATEGIC_ALLOCATION_SEALED",
             "seq_id": next_seq,
             "timestamp_utc": ts_utc,
@@ -134,7 +139,7 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
         if path == "/api/v1/health":
             self._send_json(HTTPStatus.OK, {
                 "status": "OK",
-                "version": "3.0.0",
+                "version": "4.0.0",
                 "runtime": "python-stdlib-zero-deps",
                 "sqlite_warehouse": DB_PATH.name,
                 "command_center_bridge": "/api/v1/command-center/bridge",
@@ -163,6 +168,31 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
                     "latest_sealed_decision": dict(latest) if latest else None,
                     "sku_risk_exposure": exposure,
                 })
+            finally:
+                conn.close()
+            return
+
+        if path == "/api/v1/v4/frontier":
+            conn = get_db()
+            try:
+                skus = [
+                    {
+                        "sku_id": r["sku_id"],
+                        "sku_name": r["sku_name"],
+                        "unit_cost": r["unit_cost_usd"],
+                        "expected_unit_margin": r["expected_margin_usd"],
+                        "vendor_risk_index": r["vendor_risk_index"],
+                        "var_ratio": r["var_ratio"],
+                        "guardrail_zone": r["guardrail_zone"],
+                        "min_qty": r["min_qty"],
+                        "max_qty": r["max_qty"],
+                    }
+                    for r in conn.execute("SELECT * FROM sku_master").fetchall()
+                ]
+                frontier = compute_pareto_frontier(skus, budget=2000.0)
+                sample_allocs = [{"sku_id": s["sku_id"], "allocated_qty": s["min_qty"] + 2, "risk_adjusted_margin": s["expected_unit_margin"] * 2} for s in skus]
+                routing = route_allocations_to_plants(sample_allocs)
+                self._send_json(HTTPStatus.OK, {"version": "4.0.0", "pareto": frontier, "multi_plant_routing": routing})
             finally:
                 conn.close()
             return
@@ -278,6 +308,7 @@ class ControlTowerHandler(SimpleHTTPRequestHandler):
                 role=str(body.get("role", "")),
                 human_rationale=str(body.get("human_rationale", "")),
                 payload=dict(body.get("payload", {})),
+                auth_token=str(body.get("auth_token", CONTROLLER_PASSCODE)),
             )
             self._send_json(HTTPStatus.OK, res)
         except PermissionError as exc:

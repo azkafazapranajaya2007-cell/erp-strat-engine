@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0a0e17" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v3.0.0 — Autonomous Executive Cockpit</title>
+  <title>ERP Strat Engine v4.0.0 — Autonomous Executive Cockpit</title>
   <link rel="stylesheet" href="./assets/styles.css" />
 
 </head>
@@ -19,7 +19,7 @@
         <div class="status-orb" id="orbStatus"></div>
       </div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">POLYGLOT v3.0.0</span>
+      <span class="pill">POLYGLOT v4.0.0</span>
       <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Configure profile, language & FX rate">USD • 1.00</span>
       <span class="kbd-pill" onclick="openCmdPalette()" title="Open Quick Command Palette">⌘K / Ctrl+K</span>
     </div>
@@ -52,7 +52,8 @@
       </div>
       <span class="chip" id="modeChip">READY</span>
     </div>
-    <div class="copilot-actions-bar"><span class="npv-pill" id="npvPill">6M Net Cashflow: calculating...</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-sm" id="btnHorizonToggle" onclick="toggleHorizonMonths()">Horizon: 6M</button><button type="button" class="btn-sm" onclick="applyAutoMitigation()">🤖 Auto-Mitigate Risks</button><button type="button" class="btn-sm" onclick="exportFullJsonBundle()">📦 JSON Bundle</button></div></div>
+    <div class="nl-prompt-bar"><span style="font-size:0.78rem;font-weight:700;color:#c4b5fd;">🧠 Natural-Language What-If:</span><input type="text" id="nlPromptInput" class="nl-prompt-input" placeholder='e.g. "inflasi 7% potong 15% unlock red" or "inflation 5% ceiling 2500"' onkeydown="if(event.key==='Enter')executeNaturalLanguageWhatIf()" /><button type="button" class="btn-sm" onclick="executeNaturalLanguageWhatIf()">Run Prompt</button><button type="button" class="btn-sm" onclick="window.print()">🖨️ Print Dossier</button></div>
+    <div class="copilot-actions-bar"><span class="npv-pill" id="npvPill">6M Net Cashflow: calculating...</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-sm" id="btnHorizonToggle" onclick="toggleHorizonMonths()">Horizon: 6M</button><button type="button" class="btn-sm" onclick="applyAutoMitigation()">🤖 Auto-Mitigate Risks</button><button type="button" class="btn-sm" onclick="openBoardBriefModal()">📋 Board Brief</button><button type="button" class="btn-sm" onclick="exportFullJsonBundle()">📦 JSON Bundle</button></div></div>
     <div class="rationale-bar">
       <label for="humanRationale" data-i18n="lbl_rationale">✍ Executive Rationale (Human Context sealed into SHA-256):</label>
       <input type="text" id="humanRationale" placeholder="e.g., Prioritizing optical sensors ahead of Q3 supplier lead-time spike..." />

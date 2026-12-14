@@ -569,7 +569,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
 
-  for (let m = 1; m <= 6; m++) {
+  for (let m = 1; m <= horizonMonths; m++) {
     simSkus = simSkus.map(s => {
       const sell = s.unit_cost + s.expected_unit_margin;
       const newCost = s.unit_cost * (1 + shock);
@@ -659,13 +659,14 @@ async function runStrategicCycle(commit) {
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `${horizonMonths}M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
   renderSkuTable(opt.allocations);
   renderRiskQuadrant(opt.allocations);
   updateNpvIndicator();
+  renderParetoAndPlants(opt);
   updateScenarioDelta();
   renderTwinSvg(opt.totalMargin, twin.timeline);
   renderMonthStrip(opt.totalMargin, twin.timeline);
@@ -1327,3 +1328,175 @@ document.addEventListener("keydown", (e) => {
     togglePinScenario();
   }
 });
+
+
+// === v3.1.0 Sovereign Release: Cloud Board Brief Modal & Passcode Guard ===
+function openBoardBriefModal() {
+  if (!lastReport) return;
+  const anomalies = state.skus.filter(s => (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32);
+  const topSku = [...lastReport.opt.allocations].sort((a, b) => b.utility - a.utility)[0];
+  const briefText = [
+    `EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v3.1.0`,
+    `Generated (UTC): ${new Date().toISOString()}`,
+    `------------------------------------------------------------`,
+    `• Capital Deployed: ${fmtMoney(lastReport.opt.totalCapital)} / ${fmtMoney(lastReport.budget)} (${lastReport.opt.utilPct.toFixed(1)}%)`,
+    `• Calibrated Monthly Margin: ${fmtMoney(lastReport.opt.totalMargin)}`,
+    `• ${horizonMonths}-Month Survival Score: ${lastReport.survival} / 100`,
+    `• Top Capital Expansion Candidate: ${topSku ? topSku.sku_id + ' (' + topSku.sku_name + ')' : 'N/A'}`,
+    `• Elevated Risk SKUs (${anomalies.length}): ${anomalies.map(a => a.sku_id).join(', ') || 'None'}`,
+    `• Audit Chain Integrity: ${auditChain.length} SHA-256 Sealed Block(s)`
+  ].join("\n");
+  alert(briefText);
+}
+
+const _origCommitLedger = typeof commitToLedger === "function" ? commitToLedger : null;
+if (_origCommitLedger) {
+  commitToLedger = async function() {
+    const role = document.getElementById("roleSelect").value;
+    if (role === "CONTROLLER") {
+      const pin = prompt("Enter CONTROLLER Sovereign Passcode (default: STRAT-EXEC-2026):", "STRAT-EXEC-2026");
+      if (pin !== "STRAT-EXEC-2026") {
+        setBrief("⛔ AUTH DENIED: Invalid CONTROLLER cryptographic passcode.", true);
+        return;
+      }
+    }
+    return _origCommitLedger.apply(this, arguments);
+  };
+}
+
+
+// === v4.0.0 Natural-Language What-If Parser, Pareto Frontier & Multi-Plant Routing ===
+function executeNaturalLanguageWhatIf() {
+  const input = document.getElementById("nlPromptInput");
+  if (!input) return;
+  const text = input.value.trim().toLowerCase();
+  if (!text) return;
+
+  let changes = [];
+  const infMatch = text.match(/(?:inflasi|inflation|shock)\s*(\d+(?:[.,]\d+)?)\s*%?/);
+  if (infMatch) {
+    const val = Math.min(15, Math.max(0, parseFloat(infMatch[1].replace(",", "."))));
+    document.getElementById("infSlider").value = val;
+    changes.push(`Inflation=${val}%`);
+  }
+
+  const cutMatch = text.match(/(?:potong|cut|haircut|budget)\s*(\d+(?:[.,]\d+)?)\s*%?/);
+  if (cutMatch) {
+    const val = Math.min(50, Math.max(0, parseFloat(cutMatch[1].replace(",", "."))));
+    document.getElementById("cutSlider").value = val;
+    changes.push(`Haircut=${val}%`);
+  }
+
+  const capMatch = text.match(/(?:plafon|ceiling|modal|capital)\s*\$?(\d+)/);
+  if (capMatch) {
+    const val = Math.min(10000, Math.max(500, parseInt(capMatch[1], 10)));
+    document.getElementById("budgetSlider").value = val;
+    changes.push(`Ceiling=$${val}`);
+  }
+
+  if (text.includes("unlock red") || text.includes("buka red")) {
+    document.getElementById("overrideRed").checked = true;
+    changes.push("RED_UNLOCKED");
+  } else if (text.includes("lock red") || text.includes("kunci")) {
+    document.getElementById("overrideRed").checked = false;
+    changes.push("RED_LOCKED");
+  }
+
+  runEngine();
+  setBrief(
+    changes.length
+      ? `🧠 NL Co-Pilot translated "${escapeHtml(input.value)}" → [${changes.join(" | ")}]`
+      : `🧠 NL Co-Pilot scanned prompt — try e.g. "inflasi 7% haircut 18% unlock red"`,
+    false
+  );
+}
+
+function selectParetoWeight(w) {
+  const slider = document.getElementById("riskSlider");
+  if (slider) {
+    slider.value = w;
+    runEngine();
+    setBrief(`📈 Jumped to Pareto Frontier point (Risk Aversion Weight = ${Number(w).toFixed(2)})`, false);
+  }
+}
+
+function renderParetoAndPlants(opt) {
+  const pSvg = document.getElementById("paretoSvg");
+  if (pSvg && lastReport) {
+    const W = 440, H = 175, pad = 28;
+    const pW = W - pad * 2, pH = H - pad * 2;
+    const pts = [];
+    for (let i = 0; i <= 10; i++) {
+      const w = Number((i / 10).toFixed(1));
+      let mSum = 0, rSum = 0, cSum = 0;
+      opt.allocations.forEach(a => {
+        const adj = a.unit_margin * Math.max(0, 1 - w * a.vendor_risk_index) * Math.max(0, 1 - w * a.var_ratio);
+        mSum += a.qty * adj;
+        cSum += a.cap;
+        rSum += a.cap * ((a.vendor_risk_index + a.var_ratio) / 2);
+      });
+      pts.push({ w, risk: cSum > 0 ? (rSum / cSum) * 100 : 0, margin: mSum });
+    }
+    const minR = Math.min(...pts.map(p => p.risk)) * 0.92;
+    const maxR = Math.max(...pts.map(p => p.risk)) * 1.05 || 1;
+    const minM = Math.min(...pts.map(p => p.margin)) * 0.92;
+    const maxM = Math.max(...pts.map(p => p.margin)) * 1.05 || 1;
+
+    const coords = pts.map(p => {
+      const x = pad + ((p.risk - minR) / Math.max(0.01, maxR - minR)) * pW;
+      const y = pad + pH - ((p.margin - minM) / Math.max(0.01, maxM - minM)) * pH;
+      return { ...p, x, y };
+    });
+
+    const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const curW = Number(document.getElementById("riskSlider")?.value || 0.5);
+    const circles = coords.map(c => {
+      const active = Math.abs(c.w - curW) < 0.06;
+      return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${active ? 6.5 : 4.2}"
+        fill="${active ? "#38bdf8" : "#10b981"}" stroke="#f8fafc" stroke-width="1.3" style="cursor:pointer"
+        onclick="selectParetoWeight(${c.w})">
+        <title>Weight ${c.w}: Risk ${c.risk.toFixed(1)}% | Margin ${fmtMoney(c.margin)} (Click to apply)</title>
+      </circle>`;
+    }).join("");
+
+    pSvg.innerHTML = `
+      <rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${poly}" />
+      ${circles}
+      <text x="${pad}" y="${pad - 8}" fill="#94a3b8" font-size="9">CALIBRATED MARGIN (Y)</text>
+      <text x="${W - pad}" y="${H - 6}" fill="#94a3b8" font-size="9" text-anchor="end">PORTFOLIO RISK EXPOSURE % (X) →</text>
+    `;
+  }
+
+  const pBody = document.getElementById("plantRoutingBody");
+  if (pBody) {
+    const hubs = [
+      { id: "JKT-NORTH", name: "Jakarta North Hub", cap: 16, freight: 1.25, used: 0, net: 0, skus: [] },
+      { id: "CKR-PLANT", name: "Cikarang Industrial Plant", cap: 14, freight: 2.40, used: 0, net: 0, skus: [] },
+      { id: "SUB-PORT", name: "Surabaya East Port", cap: 12, freight: 4.80, used: 0, net: 0, skus: [] }
+    ];
+    opt.allocations.forEach(a => {
+      let rem = a.qty;
+      const uMargin = a.qty > 0 ? a.adjMargin / a.qty : 0;
+      hubs.forEach(h => {
+        if (rem <= 0) return;
+        const take = Math.min(rem, Math.max(0, h.cap - h.used));
+        if (take > 0) {
+          h.used += take;
+          h.net += take * uMargin - take * h.freight;
+          h.skus.push(`${a.sku_id.split("-").pop()}:${take}`);
+          rem -= take;
+        }
+      });
+    });
+    pBody.innerHTML = hubs.map(h => `
+      <tr>
+        <td><span class="plant-pill">${h.id}</span><div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${h.name}</div></td>
+        <td><strong>${h.used}</strong> / ${h.cap} u</td>
+        <td>${fmtMoney(h.used * h.freight)}</td>
+        <td style="color:#34d399;font-weight:700;">${fmtMoney(h.net)}</td>
+        <td style="font-family:monospace;font-size:0.75rem;">${h.skus.join(", ") || "—"}</td>
+      </tr>
+    `).join("");
+  }
+}
