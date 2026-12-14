@@ -575,7 +575,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const base6M = baseMargin * 6;
   const erosion = Math.max(0, base6M - totalStressedMargin);
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
-  const survival = Math.max(0, Math.min(100, Math.round(100 - (erosionPct * (6 / v4HorizonMonths) * 0.42) - (breachMonths * (36 / v4HorizonMonths)))));
+  const survival = Math.max(0, Math.min(100, Math.min(100, Math.round(100 - (erosionPct * (6 / v4HorizonMonths) * 0.42) - (breachMonths * (36 / v4HorizonMonths)))));
   return { stressedBudget, timeline, survival, erosion, erosionPct, firstBreach };
 }
 
@@ -1159,6 +1159,8 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
+  const ct = document.getElementById("twinChartTitle");
+  if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
   const chartTitle = document.getElementById("twinChartTitle");
   if (chartTitle) {
     chartTitle.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
@@ -1423,5 +1425,3 @@ if (typeof runEngine === "function") {
 window.addEventListener("DOMContentLoaded", function() {
   setTimeout(v4RefreshAllWidgets, 80);
 });
-
-
