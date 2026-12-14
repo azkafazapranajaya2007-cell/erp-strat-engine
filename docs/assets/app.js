@@ -553,7 +553,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
 
-  for (let m = 1; m <= (6); m++) {
+  for (let m = 1; m <= 6; m++) {
     simSkus = simSkus.map(s => {
       const sell = s.unit_cost + s.expected_unit_margin;
       const newCost = s.unit_cost * (1 + shock);
@@ -643,7 +643,7 @@ async function runStrategicCycle(commit) {
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `${6}M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
@@ -809,7 +809,7 @@ function renderTwinSvg(baseline, timeline) {
       <g style="cursor:pointer" onmousemove="showChartTip(event, ${i}, window.__twinData.baseline, window.__twinData.timeline[${i}])" onmouseleave="hideChartTip()">
         <circle cx="${cx}" cy="${cy}" r="14" fill="transparent" />
         <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#111827" stroke-width="2" />
-        <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="${i === 0 ? \'start\' : \'middle\'}">${fmtMoney(t.margin, true)}</text>
+        <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">${fmtMoney(t.margin, true)}</text>
         <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">M${t.month}</text>
       </g>
     `;
@@ -1139,8 +1139,9 @@ async function syncFromBackendWarehouse() {
   }
 }
 
-
-// === v4.0.0 Safe Post-Simulation Hook & Enterprise Extensions ===
+// ============================================================================
+// v4.0.0 SAFE APPEND-ONLY ENTERPRISE EXTENSIONS (ZERO CORE MUTATION)
+// ============================================================================
 let v4HorizonMonths = 6;
 let v4PinnedBaseline = null;
 
@@ -1157,11 +1158,19 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = `Horizon: ${v4HorizonMonths}M`;
-  if (typeof runEngine === "function") runEngine();
+  const chartTitle = document.getElementById("twinChartTitle");
+  if (chartTitle) {
+    chartTitle.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
+  }
+  const twinKpiTitle = document.getElementById("twinKpiTitle");
+  if (twinKpiTitle) {
+    twinKpiTitle.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
+  }
+  v4RefreshAllWidgets();
 }
 
 function togglePinScenario() {
-  if (!lastReport) return;
+  if (typeof lastReport === "undefined" || !lastReport) return;
   const btn = document.getElementById("btnPinScenario");
   const banner = document.getElementById("compareBanner");
   if (v4PinnedBaseline) {
@@ -1180,6 +1189,7 @@ function togglePinScenario() {
 }
 
 function applyAutoMitigation() {
+  if (typeof state === "undefined" || !Array.isArray(state.skus)) return;
   let count = 0;
   state.skus.forEach(s => {
     const score = (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100;
@@ -1188,13 +1198,15 @@ function applyAutoMitigation() {
     const floor = Number((s.unit_cost * (1 + s.vendor_risk_index * 0.85 + 0.18)).toFixed(2));
     if (s.base_price < floor) { s.base_price = floor; count++; }
   });
-  saveLocalState();
-  runEngine();
-  setBrief(`🤖 Autonomous Mitigation applied (${count} guardrail/floor adjustments) — Portfolio risk posture hardened!`, false);
+  if (typeof saveLocalState === "function") saveLocalState();
+  if (typeof runEngine === "function") runEngine();
+  if (typeof setBrief === "function") {
+    setBrief(`🤖 Autonomous Mitigation applied (${count} guardrail/floor adjustments) — Portfolio risk posture hardened!`, false);
+  }
 }
 
 function openBoardBriefModal() {
-  if (!lastReport) return;
+  if (typeof lastReport === "undefined" || !lastReport) return;
   const anomalies = state.skus.filter(s => (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32);
   const topSku = [...lastReport.opt.allocations].sort((a, b) => (b.utility || 0) - (a.utility || 0))[0];
   alert([
@@ -1212,7 +1224,11 @@ function openBoardBriefModal() {
 
 function exportFullJsonBundle() {
   const blob = new Blob([JSON.stringify({
-    engine: "erp-strat-engine", version: "4.0.0", exported_at_utc: new Date().toISOString(), state, audit_chain: auditChain
+    engine: "erp-strat-engine",
+    version: "4.0.0",
+    exported_at_utc: new Date().toISOString(),
+    state: typeof state !== "undefined" ? state : {},
+    audit_chain: typeof auditChain !== "undefined" ? auditChain : []
   }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1227,39 +1243,44 @@ function executeNaturalLanguageWhatIf() {
   if (!text) return;
   const changes = [];
   const infM = text.match(/(?:inflasi|inflation|shock)\s*(\d+(?:[.,]\d+)?)\s*%?/);
-  if (infM) {
+  if (infM && document.getElementById("infSlider")) {
     const v = Math.min(15, Math.max(0, parseFloat(infM[1].replace(",", "."))));
     document.getElementById("infSlider").value = v;
     changes.push(`Inflation=${v}%`);
   }
   const cutM = text.match(/(?:potong|cut|haircut|budget)\s*(\d+(?:[.,]\d+)?)\s*%?/);
-  if (cutM) {
+  if (cutM && document.getElementById("cutSlider")) {
     const v = Math.min(50, Math.max(0, parseFloat(cutM[1].replace(",", "."))));
     document.getElementById("cutSlider").value = v;
     changes.push(`Haircut=${v}%`);
   }
   const capM = text.match(/(?:plafon|ceiling|modal|capital)\s*\$?(\d+)/);
-  if (capM) {
+  if (capM && document.getElementById("budgetSlider")) {
     const v = Math.min(10000, Math.max(500, parseInt(capM[1], 10)));
     document.getElementById("budgetSlider").value = v;
     changes.push(`Ceiling=$${v}`);
   }
   if (text.includes("unlock red") || text.includes("buka red")) {
-    document.getElementById("overrideRed").checked = true;
+    if (document.getElementById("overrideRed")) document.getElementById("overrideRed").checked = true;
     changes.push("RED_UNLOCKED");
   } else if (text.includes("lock red") || text.includes("kunci")) {
-    document.getElementById("overrideRed").checked = false;
+    if (document.getElementById("overrideRed")) document.getElementById("overrideRed").checked = false;
     changes.push("RED_LOCKED");
   }
-  runEngine();
-  setBrief(changes.length
-    ? `🧠 NL Co-Pilot applied [${changes.join(" | ")}]`
-    : `🧠 Try e.g. "inflasi 7% potong 15% unlock red"`, false);
+  if (typeof runEngine === "function") runEngine();
+  if (typeof setBrief === "function") {
+    setBrief(changes.length
+      ? `🧠 NL Co-Pilot applied [${changes.join(" | ")}]`
+      : `🧠 Try e.g. "inflasi 7% potong 15% unlock red"`, false);
+  }
 }
 
 function selectParetoWeight(w) {
   const slider = document.getElementById("riskSlider");
-  if (slider) { slider.value = w; runEngine(); }
+  if (slider) {
+    slider.value = w;
+    if (typeof runEngine === "function") runEngine();
+  }
 }
 
 function filterAuditLedger(query) {
@@ -1271,29 +1292,22 @@ function filterAuditLedger(query) {
 
 function v4RefreshAllWidgets() {
   try {
-    if (!lastReport || !lastReport.opt) return;
+    if (typeof lastReport === "undefined" || !lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
 
-    
-    // Sync 6M / 12M titles across chart & KPI card
-    const chartTitle = document.getElementById("twinChartTitle");
-    if (chartTitle) chartTitle.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
-    const twinKpiTitle = document.getElementById("twinKpiTitle");
-    if (twinKpiTitle) twinKpiTitle.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
-
-    // 1. NPV & ROWC Pill
     const pill = document.getElementById("npvPill");
     if (pill) {
       const cap = opt.totalCapital || 1;
       const mMargin = opt.totalMargin || 0;
       const inf = (lastReport.inf || 0) / 100;
       let cum = -cap;
-      for (let m = 1; m <= v4HorizonMonths; m++) cum += mMargin * Math.max(0.25, Math.pow(1 - inf, m - 1));
+      for (let m = 1; m <= v4HorizonMonths; m++) {
+        cum += mMargin * Math.max(0.25, Math.pow(1 - inf, m - 1));
+      }
       const rowc = ((cum + cap) / cap * 100).toFixed(1);
       pill.textContent = `${v4HorizonMonths}M Net Cashflow: ${fmtMoney(cum, true)} | ROWC: ${rowc}%`;
     }
 
-    // 2. Scenario A/B Delta Banner
     const banner = document.getElementById("compareBanner");
     const deltasEl = document.getElementById("compareDeltas");
     if (banner && deltasEl && v4PinnedBaseline) {
@@ -1305,7 +1319,6 @@ function v4RefreshAllWidgets() {
       deltasEl.innerHTML = `vs Scenario A (${fmtMoney(v4PinnedBaseline.margin, true)}/mo • ${v4PinnedBaseline.survival}/100): Capital ${fmtD(dCap)} | Margin ${fmtD(dMar)} | Survival ${fmtD(dSur, false)} pts`;
     }
 
-    // 3. 2D Risk Exposure Quadrant SVG
     const qSvg = document.getElementById("quadrantSvg");
     if (qSvg) {
       const W = 260, H = 150, pad = 22, pW = W - pad * 2, pH = H - pad * 2;
@@ -1320,7 +1333,6 @@ function v4RefreshAllWidgets() {
       qSvg.innerHTML = `<rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" /><line x1="${pad + pW/2}" y1="${pad}" x2="${pad + pW/2}" y2="${pad + pH}" stroke="#334155" stroke-dasharray="3,3" /><line x1="${pad}" y1="${pad + pH/2}" x2="${pad + pW}" y2="${pad + pH/2}" stroke="#334155" stroke-dasharray="3,3" /><text x="${pad + 4}" y="${pad + 10}" fill="#64748b" font-size="8">HIGH VaR</text><text x="${W - pad - 4}" y="${H - 6}" fill="#64748b" font-size="8" text-anchor="end">HIGH VENDOR RISK →</text>${dots}`;
     }
 
-    // 4. Pareto Efficient Frontier SVG
     const pSvg = document.getElementById("paretoSvg");
     if (pSvg) {
       const W = 440, H = 175, pad = 28, pW = W - pad * 2, pH = H - pad * 2;
@@ -1355,7 +1367,6 @@ function v4RefreshAllWidgets() {
       pSvg.innerHTML = `<rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" /><polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${poly}" />${circles}<text x="${pad}" y="${pad - 8}" fill="#94a3b8" font-size="9">CALIBRATED MARGIN (Y)</text><text x="${W - pad}" y="${H - 6}" fill="#94a3b8" font-size="9" text-anchor="end">PORTFOLIO RISK EXPOSURE % (X) →</text>`;
     }
 
-    // 5. Multi-Plant Routing Table
     const pBody = document.getElementById("plantRoutingBody");
     if (pBody) {
       const hubs = [
@@ -1384,13 +1395,15 @@ function v4RefreshAllWidgets() {
   }
 }
 
-const _baseRunEngine = runEngine;
-runEngine = function() {
-  const out = _baseRunEngine.apply(this, arguments);
-  v4RefreshAllWidgets();
-  return out;
-};
+if (typeof runEngine === "function") {
+  const _v2RunEngine = runEngine;
+  runEngine = function() {
+    const res = _v2RunEngine.apply(this, arguments);
+    v4RefreshAllWidgets();
+    return res;
+  };
+}
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(v4RefreshAllWidgets, 60);
+  setTimeout(v4RefreshAllWidgets, 80);
 });
