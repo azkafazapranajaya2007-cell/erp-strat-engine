@@ -573,10 +573,11 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
     timeline.push({ month: m, margin: step.totalMargin, capital: step.totalCapital, feasible: ok, redCnt });
   }
 
-  const base6M = baseMargin * 6;
-  const erosion = Math.max(0, base6M - totalStressedMargin);
-  const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
-  const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
+  const hMonths = Math.max(1, Number(v4HorizonMonths) || 6);
+  const baseHorizon = baseMargin * hMonths;
+  const erosion = Math.max(0, baseHorizon - totalStressedMargin);
+  const erosionPct = baseHorizon > 0 ? (erosion / baseHorizon) * 100 : 0;
+  const survival = Math.min(100, Math.max(0, Math.round((0.6 * (feasibleMonths / hMonths) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100)));
   return { stressedBudget, timeline, survival, erosion, erosionPct, firstBreach };
 }
 
@@ -651,6 +652,11 @@ async function runStrategicCycle(commit) {
   renderSkuTable(opt.allocations);
   renderTwinSvg(opt.totalMargin, twin.timeline);
   renderMonthStrip(opt.totalMargin, twin.timeline);
+  const ctEl = document.getElementById("twinChartTitle");
+  if (ctEl) ctEl.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
+  const ktEl = document.getElementById("twinKpiTitle");
+  if (ktEl) ktEl.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
+  if (typeof v4RefreshAllWidgets === "function") v4RefreshAllWidgets();
 
   lastReport = { role, budget, shock, drift, haircut, survival: twin.survival, erosion: twin.erosion, erosionPct: twin.erosionPct, opt, timeline: twin.timeline };
 
@@ -787,21 +793,28 @@ function renderTwinSvg(baseline, timeline) {
   window.__twinData = { baseline, timeline };
   const svg = document.getElementById("twinSvg");
   const W = 820, H = 215, padL = 74, padR = 24, padT = 20, padB = 30;
+  const minVal = Math.min(0, ...timeline.map(t => t.margin)) * 1.15;
   const maxVal = Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100);
+  const spanVal = Math.max(1, maxVal - minVal);
   const pW = W - padL - padR, pH = H - padT - padB;
-  const xOf = i => padL + (i / Math.max(1, v4HorizonMonths - 1)) * pW;
-  const yOf = v => padT + pH - (Math.max(0, v) / maxVal) * pH;
+  const nPts = Math.max(1, timeline.length - 1);
+  const xOf = i => padL + (i / nPts) * pW;
+  const yOf = v => padT + pH - ((v - minVal) / spanVal) * pH;
 
   let grid = "";
   for (let i = 0; i <= 4; i++) {
-    const val = (maxVal / 4) * i, y = yOf(val);
+    const val = minVal + (spanVal / 4) * i, y = yOf(val);
     grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#243147" stroke-dasharray="3,3" />`;
     grid += `<text x="${padL - 8}" y="${y + 4}" fill="#8b9bb4" font-size="11" text-anchor="end">${fmtMoney(val, true)}</text>`;
+  }
+  const zeroY = yOf(0);
+  if (minVal < 0) {
+    grid += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#475569" stroke-width="1" />`;
   }
   const by = yOf(baseline);
   const baseLine = `<line x1="${padL}" y1="${by}" x2="${W - padR}" y2="${by}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" />`;
   const pts = timeline.map((t, i) => `${xOf(i)},${yOf(t.margin)}`).join(" ");
-  const area = `${xOf(0)},${padT + pH} ${pts} ${xOf(5)},${padT + pH}`;
+  const area = `${xOf(0)},${zeroY} ${pts} ${xOf(timeline.length - 1)},${zeroY}`;
 
   const dots = timeline.map((t, i) => {
     const cx = xOf(i), cy = yOf(t.margin);
@@ -1160,11 +1173,7 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
-  const ct = document.getElementById("twinChartTitle");
-  if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
-  const kt = document.getElementById("twinKpiTitle");
-  if (kt) kt.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
-  if (typeof runEngine === "function") runEngine();
+  if (typeof runStrategicCycle === "function") runStrategicCycle(false);
 }
 
 function togglePinScenario() {
@@ -1187,9 +1196,9 @@ function togglePinScenario() {
 }
 
 function applyAutoMitigation() {
-  if (typeof state === "undefined" || !Array.isArray(state.skus)) return;
+  if (typeof portfolio === "undefined" || !Array.isArray(portfolio)) return;
   let count = 0;
-  state.skus.forEach(function(s) {
+  portfolio.forEach(function(s) {
     const score = (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100;
     if (score >= 52 && s.guardrail_zone !== "RED") { s.guardrail_zone = "RED"; count++; }
     else if (score >= 30 && s.guardrail_zone === "GREEN") { s.guardrail_zone = "YELLOW"; count++; }
@@ -1197,7 +1206,7 @@ function applyAutoMitigation() {
     if (s.base_price < floor) { s.base_price = floor; count++; }
   });
   if (typeof saveLocalState === "function") saveLocalState();
-  if (typeof runEngine === "function") runEngine();
+  if (typeof runStrategicCycle === "function") runStrategicCycle(false);
   if (typeof setBrief === "function") {
     setBrief("Autonomous Mitigation applied (" + count + " guardrail/floor adjustments).", false);
   }
@@ -1205,7 +1214,7 @@ function applyAutoMitigation() {
 
 function openBoardBriefModal() {
   if (typeof lastReport === "undefined" || !lastReport) return;
-  const anomalies = state.skus.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
+  const anomalies = portfolio.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
   const topSku = [...lastReport.opt.allocations].sort(function(a, b) { return (b.utility || 0) - (a.utility || 0); })[0];
   alert([
     "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.2",
@@ -1225,7 +1234,7 @@ function exportFullJsonBundle() {
     engine: "erp-strat-engine",
     version: "4.0.2",
     exported_at_utc: new Date().toISOString(),
-    state: typeof state !== "undefined" ? state : {},
+    portfolio: typeof portfolio !== "undefined" ? portfolio : [],
     audit_chain: typeof auditChain !== "undefined" ? auditChain : []
   }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -1265,7 +1274,7 @@ function executeNaturalLanguageWhatIf() {
     if (document.getElementById("overrideRed")) document.getElementById("overrideRed").checked = false;
     changes.push("RED_LOCKED");
   }
-  if (typeof runEngine === "function") runEngine();
+  if (typeof runStrategicCycle === "function") runStrategicCycle(false);
   if (typeof setBrief === "function") {
     setBrief(changes.length
       ? "NL Co-Pilot applied [" + changes.join(" | ") + "]"
@@ -1277,7 +1286,7 @@ function selectParetoWeight(w) {
   const slider = document.getElementById("riskSlider");
   if (slider) {
     slider.value = w;
-    if (typeof runEngine === "function") runEngine();
+    if (typeof runStrategicCycle === "function") runStrategicCycle(false);
   }
 }
 
@@ -1296,13 +1305,10 @@ function v4RefreshAllWidgets() {
     const pill = document.getElementById("npvPill");
     if (pill) {
       const cap = opt.totalCapital || 1;
-      const mMargin = opt.totalMargin || 0;
-      const inf = (lastReport.inf || 0) / 100;
-      let cum = -cap;
-      for (let m = 1; m <= v4HorizonMonths; m++) {
-        cum += mMargin * Math.max(0.25, Math.pow(1 - inf, m - 1));
-      }
-      const rowc = ((cum + cap) / cap * 100).toFixed(1);
+      const tl = Array.isArray(lastReport.timeline) ? lastReport.timeline : [];
+      const sumMargin = tl.reduce(function(acc, x) { return acc + (x.margin || 0); }, 0);
+      const cum = sumMargin - cap;
+      const rowc = ((sumMargin / cap) * 100).toFixed(1);
       pill.textContent = v4HorizonMonths + "M Net Cashflow: " + fmtMoney(cum, true) + " | ROWC: " + rowc + "%";
     }
 
