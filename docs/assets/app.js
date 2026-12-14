@@ -553,7 +553,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
 
-  for (let m = 1; m <= v4HorizonMonths; m++) {
+  for (let m = 1; m <= 6; m++) {
     simSkus = simSkus.map(s => {
       const sell = s.unit_cost + s.expected_unit_margin;
       const newCost = s.unit_cost * (1 + shock);
@@ -575,7 +575,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const base6M = baseMargin * 6;
   const erosion = Math.max(0, base6M - totalStressedMargin);
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
-  const survival = Math.max(0, Math.min(100, Math.min(100, Math.round(100 - (erosionPct * (6 / v4HorizonMonths) * 0.42) - (breachMonths * (36 / v4HorizonMonths)))));
+  const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
   return { stressedBudget, timeline, survival, erosion, erosionPct, firstBreach };
 }
 
@@ -643,7 +643,7 @@ async function runStrategicCycle(commit) {
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `${v4HorizonMonths}M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
@@ -1141,7 +1141,7 @@ async function syncFromBackendWarehouse() {
 
 
 // ============================================================================
-// v4.0.0 VERIFIED APPEND-ONLY PRODUCTION RUNTIME
+// v4.0.2 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
 // ============================================================================
 let v4HorizonMonths = 6;
 let v4PinnedBaseline = null;
@@ -1159,13 +1159,7 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
-  const ct = document.getElementById("twinChartTitle");
-  if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
-  const chartTitle = document.getElementById("twinChartTitle");
-  if (chartTitle) {
-    chartTitle.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
-  }
-  if (typeof runEngine === "function") runEngine();
+  v4RefreshAllWidgets();
 }
 
 function togglePinScenario() {
@@ -1184,7 +1178,7 @@ function togglePinScenario() {
     survival: lastReport.survival
   };
   if (btn) btn.textContent = "📌 Unpin A/B";
-  if (typeof runEngine === "function") runEngine();
+  v4RefreshAllWidgets();
 }
 
 function applyAutoMitigation() {
@@ -1209,7 +1203,7 @@ function openBoardBriefModal() {
   const anomalies = state.skus.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
   const topSku = [...lastReport.opt.allocations].sort(function(a, b) { return (b.utility || 0) - (a.utility || 0); })[0];
   alert([
-    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.0",
+    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.2",
     "Generated (UTC): " + new Date().toISOString(),
     "------------------------------------------------------------",
     "• Capital Deployed: " + fmtMoney(lastReport.opt.totalCapital) + " / " + fmtMoney(lastReport.budget) + " (" + lastReport.opt.utilPct.toFixed(1) + "%)",
@@ -1224,7 +1218,7 @@ function openBoardBriefModal() {
 function exportFullJsonBundle() {
   const blob = new Blob([JSON.stringify({
     engine: "erp-strat-engine",
-    version: "4.0.0",
+    version: "4.0.2",
     exported_at_utc: new Date().toISOString(),
     state: typeof state !== "undefined" ? state : {},
     audit_chain: typeof auditChain !== "undefined" ? auditChain : []
@@ -1293,12 +1287,6 @@ function v4RefreshAllWidgets() {
   try {
     if (typeof lastReport === "undefined" || !lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
-
-    
-    const ct = document.getElementById("twinChartTitle");
-    if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
-    const kt = document.getElementById("twinKpiTitle");
-    if (kt) kt.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
 
     const pill = document.getElementById("npvPill");
     if (pill) {
