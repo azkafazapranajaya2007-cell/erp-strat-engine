@@ -553,7 +553,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
 
-  for (let m = 1; m <= 6; m++) {
+  for (let m = 1; m <= (typeof v4HorizonMonths !== 'undefined' ? v4HorizonMonths : 6); m++) {
     simSkus = simSkus.map(s => {
       const sell = s.unit_cost + s.expected_unit_margin;
       const newCost = s.unit_cost * (1 + shock);
@@ -643,7 +643,7 @@ async function runStrategicCycle(commit) {
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `${typeof v4HorizonMonths !== 'undefined' ? v4HorizonMonths : 6}M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
@@ -809,7 +809,7 @@ function renderTwinSvg(baseline, timeline) {
       <g style="cursor:pointer" onmousemove="showChartTip(event, ${i}, window.__twinData.baseline, window.__twinData.timeline[${i}])" onmouseleave="hideChartTip()">
         <circle cx="${cx}" cy="${cy}" r="14" fill="transparent" />
         <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="#111827" stroke-width="2" />
-        <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="middle">${fmtMoney(t.margin, true)}</text>
+        <text x="${cx}" y="${cy - 10}" fill="#f1f5f9" font-size="11" font-weight="600" text-anchor="${i === 0 ? \'start\' : \'middle\'}">${fmtMoney(t.margin, true)}</text>
         <text x="${cx}" y="${H - 6}" fill="#8b9bb4" font-size="11" text-anchor="middle">M${t.month}</text>
       </g>
     `;
@@ -1273,6 +1273,13 @@ function v4RefreshAllWidgets() {
   try {
     if (!lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
+
+    
+    // Sync 6M / 12M titles across chart & KPI card
+    const chartTitle = document.getElementById("twinChartTitle");
+    if (chartTitle) chartTitle.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
+    const twinKpiTitle = document.getElementById("twinKpiTitle");
+    if (twinKpiTitle) twinKpiTitle.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
 
     // 1. NPV & ROWC Pill
     const pill = document.getElementById("npvPill");
