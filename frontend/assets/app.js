@@ -1,3 +1,5 @@
+var v4HorizonMonths = 6;
+var v4PinnedBaseline = null;
 const STORAGE_KEY = "erp_strat_engine_v160_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
@@ -880,7 +882,6 @@ function simulateTamper() {
   }
   auditChain[0].payloadStr = auditChain[0].payloadStr.replace(/"deployed_usd":[^,}]+/, '"deployed_usd":999999.99');
   verifyChain(false);
-}
 
 function renderLedger() {
   const body = document.getElementById("ledgerBody");
@@ -1157,8 +1158,6 @@ async function syncFromBackendWarehouse() {
 // ============================================================================
 // v4.0.2 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
 // ============================================================================
-let v4HorizonMonths = 6;
-let v4PinnedBaseline = null;
 
 function v4EscapeHtml(str) {
   return String(str == null ? "" : str)
@@ -1302,6 +1301,10 @@ function v4RefreshAllWidgets() {
     if (typeof lastReport === "undefined" || !lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
 
+        const ctSync = document.getElementById("twinChartTitle");
+    if (ctSync) ctSync.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
+    const ktSync = document.getElementById("twinKpiTitle");
+    if (ktSync) ktSync.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
     const pill = document.getElementById("npvPill");
     if (pill) {
       const cap = opt.totalCapital || 1;
