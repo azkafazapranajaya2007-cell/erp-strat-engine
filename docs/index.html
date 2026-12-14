@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="theme-color" content="#0a0e17" />
   <link rel="manifest" href="./manifest.json" />
-  <title>ERP Strat Engine v4.0.7 — Autonomous Executive Cockpit</title>
+  <title>ERP Strat Engine v4.1.0 — Autonomous Executive Cockpit</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b1120%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%2310b981%27/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./assets/styles.css" />
 
 </head>
@@ -19,7 +20,7 @@
         <div class="status-orb" id="orbStatus"></div>
       </div>
       <h1>ERP Strat Engine</h1>
-      <span class="pill">POLYGLOT v4.0.7</span>
+      <span class="pill">POLYGLOT v4.1.0</span>
       <span class="fx-pill" id="fxHeaderBadge" onclick="openSettings()" title="Configure profile, language & FX rate">USD • 1.00</span>
       <span class="kbd-pill" onclick="openCmdPalette()" title="Open Quick Command Palette">⌘K / Ctrl+K</span>
     </div>
@@ -280,6 +281,25 @@
     <div class="field-grp" style="margin-bottom:14px;">
       <label for="setUserName" data-i18n="set_name_lbl">Decision Maker Name (Co-Pilot Greeting)</label>
       <input type="text" id="setUserName" placeholder="Az" oninput="onNameChanged()" />
+    </div>
+
+    
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--cyan);margin-bottom:8px;">🔗 Edge Warehouse & erp-command-center Bridge</div>
+      <div class="modal-grid">
+        <div class="field-grp">
+          <label for="setBridgeUrl">Edge Warehouse API URL (optional)</label>
+          <input type="url" id="setBridgeUrl" placeholder="http://localhost:8080" oninput="onBridgeSettingsChanged()" />
+        </div>
+        <div class="field-grp">
+          <label for="setCcUrl">Command Center Event Webhook (optional)</label>
+          <input type="url" id="setCcUrl" placeholder="http://localhost:8000/api/events/ingest" oninput="onBridgeSettingsChanged()" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
+        <span id="bridgeStatusText" style="font-size:0.75rem;color:var(--muted);">Mode: Standalone Browser (Zero-Noise Hosted)</span>
+        <button type="button" class="btn-sm" onclick="manualProbeBridge()">⚡ Test & Sync Bridge</button>
+      </div>
     </div>
 
     <div class="modal-grid">

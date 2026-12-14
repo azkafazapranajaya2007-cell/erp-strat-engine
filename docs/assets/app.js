@@ -1088,17 +1088,62 @@ async function syncEdgeTelemetry() {
 }
 
 
-// === v1.8.0 FastAPI SQLite Warehouse & erp-command-center Live Bridge ===
-const LOCAL_API_BASE = window.location.port === "8080" ? "" : "http://localhost:8080";
+// === v4.1.0 Zero-Noise Edge Warehouse & erp-command-center Event Bus ===
 let backendOnline = false;
+const ccBroadcastBus = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("erp-command-center-bus") : null;
 
-async function probeBackendWarehouse() {
+function getConfiguredBridgeBase() {
+  const saved = (prefs && prefs.bridgeUrl ? String(prefs.bridgeUrl) : "").trim().replace(/\/$/, "");
+  if (saved) return saved;
+  const host = window.location.hostname;
+  const isLocalHost = host === "localhost" || host === "127.0.0.1" || host === "";
+  if (window.location.port === "8080") return "";
+  return isLocalHost ? "http://localhost:8080" : "";
+}
+
+function getConfiguredCcUrl() {
+  return (prefs && prefs.ccUrl ? String(prefs.ccUrl) : "").trim();
+}
+
+function onBridgeSettingsChanged() {
+  const bEl = document.getElementById("setBridgeUrl");
+  const cEl = document.getElementById("setCcUrl");
+  if (bEl) prefs.bridgeUrl = bEl.value.trim();
+  if (cEl) prefs.ccUrl = cEl.value.trim();
+  if (typeof saveLocalState === "function") saveLocalState();
+}
+
+async function manualProbeBridge() {
+  const st = document.getElementById("bridgeStatusText");
+  if (st) st.textContent = "Probing bridge endpoint...";
+  await probeBackendWarehouse(true);
+  if (st) {
+    st.textContent = backendOnline
+      ? "Connected: Edge Warehouse & Command Center Bridge LIVE"
+      : "Offline / Standalone Mode (BroadcastChannel bus active)";
+  }
+}
+
+async function probeBackendWarehouse(force) {
+  const base = getConfiguredBridgeBase();
+  const bInput = document.getElementById("setBridgeUrl");
+  const cInput = document.getElementById("setCcUrl");
+  if (bInput && prefs.bridgeUrl && !bInput.value) bInput.value = prefs.bridgeUrl;
+  if (cInput && prefs.ccUrl && !cInput.value) cInput.value = prefs.ccUrl;
+
+  if (!base && !force) {
+    backendOnline = false;
+    return;
+  }
+  const target = base || "http://localhost:8080";
   try {
-    const res = await fetch(`${LOCAL_API_BASE}/api/v1/health`, { signal: AbortSignal.timeout(900) });
+    const res = await fetch(`${target}/api/v1/health`, { signal: AbortSignal.timeout(1200) });
     if (res.ok) {
       backendOnline = true;
       const chip = document.getElementById("modeChip");
       if (chip) chip.textContent = "SQLITE + CC BRIDGE";
+    } else {
+      backendOnline = false;
     }
   } catch (e) {
     backendOnline = false;
@@ -1106,16 +1151,63 @@ async function probeBackendWarehouse() {
 }
 
 async function pushToBackendBridge(role, rationale, payloadObj) {
-  if (!backendOnline) return null;
+  const allocList = (typeof lastReport !== "undefined" && lastReport && lastReport.opt && Array.isArray(lastReport.opt.allocations))
+    ? lastReport.opt.allocations.map(function(a) {
+        return {
+          sku_id: a.sku_id,
+          qty: a.qty,
+          allocated_capital_usd: Number((a.cap || 0).toFixed(2)),
+          calibrated_margin_usd: Number((a.adjMargin || 0).toFixed(2)),
+          guardrail_zone: a.guardrail_zone
+        };
+      })
+    : [];
+
+  const eventEnvelope = {
+    stream: "strat.ledger.sealed",
+    source: "erp-strat-engine",
+    version: "4.1.0",
+    timestamp_utc: new Date().toISOString(),
+    role: role,
+    human_rationale: rationale,
+    horizon_months: v4HorizonMonths,
+    payload: payloadObj,
+    allocations: allocList,
+    targets: ["procure-match", "margin-pulse", "finflow-ledger"]
+  };
+
+  if (ccBroadcastBus) {
+    try { ccBroadcastBus.postMessage(eventEnvelope); } catch (e) {}
+  }
   try {
-    const res = await fetch(`${LOCAL_API_BASE}/api/v1/ledger/seal`, {
+    localStorage.setItem("erp_cc_latest_strat_event", JSON.stringify(eventEnvelope));
+  } catch (e) {}
+
+  const ccUrl = getConfiguredCcUrl();
+  if (ccUrl) {
+    try {
+      await fetch(ccUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventEnvelope)
+      });
+    } catch (e) {}
+  }
+
+  const base = getConfiguredBridgeBase();
+  if (!backendOnline && !base) {
+    return { command_center_bridge_status: "BUS-DISPATCHED" };
+  }
+  try {
+    const target = base || "http://localhost:8080";
+    const res = await fetch(`${target}/api/v1/ledger/seal`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role, human_rationale: rationale, payload: payloadObj })
+      body: JSON.stringify({ role: role, human_rationale: rationale, payload: payloadObj, event_envelope: eventEnvelope })
     });
     if (res.ok) return await res.json();
   } catch (e) {}
-  return null;
+  return { command_center_bridge_status: "BUS-DISPATCHED" };
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -1124,6 +1216,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 async function syncFromBackendWarehouse() {
+  if (!getConfiguredBridgeBase()) return;
   try {
     const hRes = await fetch(`${LOCAL_API_BASE}/api/v1/health`, { signal: AbortSignal.timeout(900) });
     if (!hRes.ok) return;
@@ -1154,7 +1247,7 @@ async function syncFromBackendWarehouse() {
 
 
 // ============================================================================
-// v4.0.7 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
+// v4.1.0 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
 // ============================================================================
 
 function v4EscapeHtml(str) {
@@ -1218,7 +1311,7 @@ function openBoardBriefModal() {
   const anomalies = portfolio.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
   const topSku = [...lastReport.opt.allocations].sort(function(a, b) { return (b.utility || 0) - (a.utility || 0); })[0];
   alert([
-    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.7",
+    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.1.0",
     "Generated (UTC): " + new Date().toISOString(),
     "------------------------------------------------------------",
     "• Capital Deployed: " + fmtMoney(lastReport.opt.totalCapital) + " / " + fmtMoney(lastReport.budget) + " (" + lastReport.opt.utilPct.toFixed(1) + "%)",
