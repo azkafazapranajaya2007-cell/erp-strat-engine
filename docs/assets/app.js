@@ -22,7 +22,7 @@ const I18N = {
     lbl_budget: "Working Capital Ceiling", lbl_shock: "Monthly Cost Inflation Shock",
     lbl_drift: "Monthly Vendor Risk Drift", lbl_haircut: "Crisis Budget Haircut",
     lbl_weight: "Risk Aversion Weight (VaR + Vendor)", lbl_override: "CONTROLLER Override: Unlock RED Guardrail SKUs",
-    lbl_dist: "Capital Distribution by SKU", panel_twin_title: "What-If Digital Twin — 6-Month Margin & Liquidity Trajectory",
+    lbl_dist: "Capital Distribution by SKU", panel_twin_title: `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`,
     leg_base: "Baseline Margin (/mo)", leg_stress: "Stressed Margin (/mo)",
     leg_comp: "Margin Compression (<65%)", leg_breach: "Capital Floor Breach",
     panel_matrix_title: "Interactive SKU Portfolio & Multi-Objective Allocation Matrix",
@@ -535,6 +535,7 @@ function calibrateSkus() {
     const buf = 0.25 + 0.20 * s.var_ratio + 0.12 * s.vendor_risk_index + 0.10 * strictness + (s.guardrail_zone === "RED" ? 0.05 : 0);
     const floor = s.unit_cost * (1 + buf);
     const maxStep = basePrice * 1.15;
+  const minDynY = Math.min(0, ...skus.map(x => Number(x.margin ?? x.stressed ?? x.val ?? 0))) * 1.15;
     let effPrice = basePrice;
     let policyAction = "HOLD_ABOVE_FLOOR";
     if (basePrice < floor) {
@@ -788,7 +789,7 @@ function renderTwinSvg(baseline, timeline) {
   const W = 820, H = 215, padL = 74, padR = 24, padT = 20, padB = 30;
   const maxVal = Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100);
   const pW = W - padL - padR, pH = H - padT - padB;
-  const xOf = i => padL + (i / 5) * pW;
+  const xOf = i => padL + (i / Math.max(1, v4HorizonMonths - 1)) * pW;
   const yOf = v => padT + pH - (Math.max(0, v) / maxVal) * pH;
 
   let grid = "";
