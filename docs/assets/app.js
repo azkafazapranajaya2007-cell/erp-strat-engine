@@ -1139,14 +1139,15 @@ async function syncFromBackendWarehouse() {
   }
 }
 
+
 // ============================================================================
-// v4.0.0 SAFE APPEND-ONLY ENTERPRISE EXTENSIONS (ZERO CORE MUTATION)
+// v4.0.0 VERIFIED APPEND-ONLY PRODUCTION RUNTIME
 // ============================================================================
 let v4HorizonMonths = 6;
 let v4PinnedBaseline = null;
 
 function v4EscapeHtml(str) {
-  return String(str ?? "")
+  return String(str == null ? "" : str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -1157,14 +1158,10 @@ function v4EscapeHtml(str) {
 function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
-  if (btn) btn.textContent = `Horizon: ${v4HorizonMonths}M`;
+  if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
   const chartTitle = document.getElementById("twinChartTitle");
   if (chartTitle) {
-    chartTitle.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
-  }
-  const twinKpiTitle = document.getElementById("twinKpiTitle");
-  if (twinKpiTitle) {
-    twinKpiTitle.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
+    chartTitle.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
   }
   v4RefreshAllWidgets();
 }
@@ -1191,7 +1188,7 @@ function togglePinScenario() {
 function applyAutoMitigation() {
   if (typeof state === "undefined" || !Array.isArray(state.skus)) return;
   let count = 0;
-  state.skus.forEach(s => {
+  state.skus.forEach(function(s) {
     const score = (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100;
     if (score >= 52 && s.guardrail_zone !== "RED") { s.guardrail_zone = "RED"; count++; }
     else if (score >= 30 && s.guardrail_zone === "GREEN") { s.guardrail_zone = "YELLOW"; count++; }
@@ -1201,24 +1198,24 @@ function applyAutoMitigation() {
   if (typeof saveLocalState === "function") saveLocalState();
   if (typeof runEngine === "function") runEngine();
   if (typeof setBrief === "function") {
-    setBrief(`🤖 Autonomous Mitigation applied (${count} guardrail/floor adjustments) — Portfolio risk posture hardened!`, false);
+    setBrief("Autonomous Mitigation applied (" + count + " guardrail/floor adjustments).", false);
   }
 }
 
 function openBoardBriefModal() {
   if (typeof lastReport === "undefined" || !lastReport) return;
-  const anomalies = state.skus.filter(s => (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32);
-  const topSku = [...lastReport.opt.allocations].sort((a, b) => (b.utility || 0) - (a.utility || 0))[0];
+  const anomalies = state.skus.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
+  const topSku = [...lastReport.opt.allocations].sort(function(a, b) { return (b.utility || 0) - (a.utility || 0); })[0];
   alert([
-    `EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.0`,
-    `Generated (UTC): ${new Date().toISOString()}`,
-    `------------------------------------------------------------`,
-    `• Capital Deployed: ${fmtMoney(lastReport.opt.totalCapital)} / ${fmtMoney(lastReport.budget)} (${lastReport.opt.utilPct.toFixed(1)}%)`,
-    `• Calibrated Monthly Margin: ${fmtMoney(lastReport.opt.totalMargin)}`,
-    `• ${v4HorizonMonths}-Month Survival Score: ${lastReport.survival} / 100`,
-    `• Top Capital Expansion Candidate: ${topSku ? topSku.sku_id + ' (' + topSku.sku_name + ')' : 'N/A'}`,
-    `• Elevated Risk SKUs (${anomalies.length}): ${anomalies.map(a => a.sku_id).join(', ') || 'None'}`,
-    `• Audit Chain Integrity: ${auditChain.length} SHA-256 Sealed Block(s)`
+    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.0",
+    "Generated (UTC): " + new Date().toISOString(),
+    "------------------------------------------------------------",
+    "• Capital Deployed: " + fmtMoney(lastReport.opt.totalCapital) + " / " + fmtMoney(lastReport.budget) + " (" + lastReport.opt.utilPct.toFixed(1) + "%)",
+    "• Calibrated Monthly Margin: " + fmtMoney(lastReport.opt.totalMargin),
+    "• " + v4HorizonMonths + "-Month Survival Score: " + lastReport.survival + " / 100",
+    "• Top Expansion Candidate: " + (topSku ? topSku.sku_id + " (" + topSku.sku_name + ")" : "N/A"),
+    "• Elevated Risk SKUs (" + anomalies.length + "): " + (anomalies.map(function(a) { return a.sku_id; }).join(", ") || "None"),
+    "• Audit Chain Integrity: " + auditChain.length + " SHA-256 Sealed Block(s)"
   ].join("\n"));
 }
 
@@ -1232,7 +1229,7 @@ function exportFullJsonBundle() {
   }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `erp-strat-engine-v4-bundle-${Date.now()}.json`;
+  a.download = "erp-strat-engine-v4-bundle-" + Date.now() + ".json";
   a.click();
 }
 
@@ -1246,19 +1243,19 @@ function executeNaturalLanguageWhatIf() {
   if (infM && document.getElementById("infSlider")) {
     const v = Math.min(15, Math.max(0, parseFloat(infM[1].replace(",", "."))));
     document.getElementById("infSlider").value = v;
-    changes.push(`Inflation=${v}%`);
+    changes.push("Inflation=" + v + "%");
   }
   const cutM = text.match(/(?:potong|cut|haircut|budget)\s*(\d+(?:[.,]\d+)?)\s*%?/);
   if (cutM && document.getElementById("cutSlider")) {
     const v = Math.min(50, Math.max(0, parseFloat(cutM[1].replace(",", "."))));
     document.getElementById("cutSlider").value = v;
-    changes.push(`Haircut=${v}%`);
+    changes.push("Haircut=" + v + "%");
   }
   const capM = text.match(/(?:plafon|ceiling|modal|capital)\s*\$?(\d+)/);
   if (capM && document.getElementById("budgetSlider")) {
     const v = Math.min(10000, Math.max(500, parseInt(capM[1], 10)));
     document.getElementById("budgetSlider").value = v;
-    changes.push(`Ceiling=$${v}`);
+    changes.push("Ceiling=$" + v);
   }
   if (text.includes("unlock red") || text.includes("buka red")) {
     if (document.getElementById("overrideRed")) document.getElementById("overrideRed").checked = true;
@@ -1270,8 +1267,8 @@ function executeNaturalLanguageWhatIf() {
   if (typeof runEngine === "function") runEngine();
   if (typeof setBrief === "function") {
     setBrief(changes.length
-      ? `🧠 NL Co-Pilot applied [${changes.join(" | ")}]`
-      : `🧠 Try e.g. "inflasi 7% potong 15% unlock red"`, false);
+      ? "NL Co-Pilot applied [" + changes.join(" | ") + "]"
+      : 'Try e.g. "inflasi 7% potong 15% unlock red"', false);
   }
 }
 
@@ -1285,7 +1282,7 @@ function selectParetoWeight(w) {
 
 function filterAuditLedger(query) {
   const q = String(query || "").trim().toLowerCase();
-  document.querySelectorAll("#ledgerBody tr").forEach(tr => {
+  document.querySelectorAll("#ledgerBody tr").forEach(function(tr) {
     tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
   });
 }
@@ -1305,7 +1302,7 @@ function v4RefreshAllWidgets() {
         cum += mMargin * Math.max(0.25, Math.pow(1 - inf, m - 1));
       }
       const rowc = ((cum + cap) / cap * 100).toFixed(1);
-      pill.textContent = `${v4HorizonMonths}M Net Cashflow: ${fmtMoney(cum, true)} | ROWC: ${rowc}%`;
+      pill.textContent = v4HorizonMonths + "M Net Cashflow: " + fmtMoney(cum, true) + " | ROWC: " + rowc + "%";
     }
 
     const banner = document.getElementById("compareBanner");
@@ -1315,22 +1312,28 @@ function v4RefreshAllWidgets() {
       const dCap = opt.totalCapital - v4PinnedBaseline.capital;
       const dMar = opt.totalMargin - v4PinnedBaseline.margin;
       const dSur = lastReport.survival - v4PinnedBaseline.survival;
-      const fmtD = (v, m = true) => `<span class="${v >= 0 ? "delta-pos" : "delta-neg"}">${v >= 0 ? "+" : ""}${m ? fmtMoney(v, true) : v}</span>`;
-      deltasEl.innerHTML = `vs Scenario A (${fmtMoney(v4PinnedBaseline.margin, true)}/mo • ${v4PinnedBaseline.survival}/100): Capital ${fmtD(dCap)} | Margin ${fmtD(dMar)} | Survival ${fmtD(dSur, false)} pts`;
+      const fmtD = function(v, m) {
+        const cls = v >= 0 ? "delta-pos" : "delta-neg";
+        const sgn = v >= 0 ? "+" : "";
+        return '<span class="' + cls + '">' + sgn + (m ? fmtMoney(v, true) : v) + "</span>";
+      };
+      deltasEl.innerHTML = "vs Scenario A (" + fmtMoney(v4PinnedBaseline.margin, true) + "/mo • " + v4PinnedBaseline.survival + "/100): Capital " + fmtD(dCap, true) + " | Margin " + fmtD(dMar, true) + " | Survival " + fmtD(dSur, false) + " pts";
     }
 
     const qSvg = document.getElementById("quadrantSvg");
     if (qSvg) {
       const W = 260, H = 150, pad = 22, pW = W - pad * 2, pH = H - pad * 2;
       let dots = "";
-      opt.allocations.forEach(a => {
+      opt.allocations.forEach(function(a) {
         const cx = pad + Math.min(1, Math.max(0, a.vendor_risk_index || 0)) * pW;
         const cy = pad + pH - Math.min(1, Math.max(0, a.var_ratio || 0)) * pH;
         const r = Math.max(5, Math.min(14, 4 + Math.sqrt(a.cap || 0) * 0.25));
         const col = a.guardrail_zone === "RED" ? "#f43f5e" : (a.guardrail_zone === "YELLOW" ? "#f59e0b" : "#10b981");
-        dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.78" stroke="#f8fafc" stroke-width="1.2"><title>${v4EscapeHtml(a.sku_id)}: Risk ${a.vendor_risk_index}, VaR ${a.var_ratio}</title></circle><text x="${cx.toFixed(1)}" y="${(cy - r - 3).toFixed(1)}" fill="#cbd5e1" font-size="8.5" text-anchor="middle">${v4EscapeHtml(String(a.sku_id).split("-").pop())}</text>`;
+        const shortId = v4EscapeHtml(String(a.sku_id).split("-").pop());
+        dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" fill-opacity="0.78" stroke="#f8fafc" stroke-width="1.2"><title>' + v4EscapeHtml(a.sku_id) + ': Risk ' + a.vendor_risk_index + ', VaR ' + a.var_ratio + '</title></circle>';
+        dots += '<text x="' + cx.toFixed(1) + '" y="' + (cy - r - 3).toFixed(1) + '" fill="#cbd5e1" font-size="8.5" text-anchor="middle">' + shortId + "</text>";
       });
-      qSvg.innerHTML = `<rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" /><line x1="${pad + pW/2}" y1="${pad}" x2="${pad + pW/2}" y2="${pad + pH}" stroke="#334155" stroke-dasharray="3,3" /><line x1="${pad}" y1="${pad + pH/2}" x2="${pad + pW}" y2="${pad + pH/2}" stroke="#334155" stroke-dasharray="3,3" /><text x="${pad + 4}" y="${pad + 10}" fill="#64748b" font-size="8">HIGH VaR</text><text x="${W - pad - 4}" y="${H - 6}" fill="#64748b" font-size="8" text-anchor="end">HIGH VENDOR RISK →</text>${dots}`;
+      qSvg.innerHTML = '<rect x="' + pad + '" y="' + pad + '" width="' + pW + '" height="' + pH + '" fill="#0f172a" stroke="#243147" /><line x1="' + (pad + pW / 2) + '" y1="' + pad + '" x2="' + (pad + pW / 2) + '" y2="' + (pad + pH) + '" stroke="#334155" stroke-dasharray="3,3" /><line x1="' + pad + '" y1="' + (pad + pH / 2) + '" x2="' + (pad + pW) + '" y2="' + (pad + pH / 2) + '" stroke="#334155" stroke-dasharray="3,3" /><text x="' + (pad + 4) + '" y="' + (pad + 10) + '" fill="#64748b" font-size="8">HIGH VaR</text><text x="' + (W - pad - 4) + '" y="' + (H - 6) + '" fill="#64748b" font-size="8" text-anchor="end">HIGH VENDOR RISK →</text>' + dots;
     }
 
     const pSvg = document.getElementById("paretoSvg");
@@ -1340,31 +1343,36 @@ function v4RefreshAllWidgets() {
       for (let i = 0; i <= 10; i++) {
         const w = Number((i / 10).toFixed(1));
         let mSum = 0, rSum = 0, cSum = 0;
-        opt.allocations.forEach(a => {
+        opt.allocations.forEach(function(a) {
           const uM = a.qty > 0 ? (a.adjMargin / a.qty) : 0;
           const adj = uM * Math.max(0.2, 1 - (w - 0.5) * 0.4 * ((a.vendor_risk_index || 0) + (a.var_ratio || 0)));
           mSum += a.qty * adj;
           cSum += a.cap || 0;
           rSum += (a.cap || 0) * (((a.vendor_risk_index || 0) + (a.var_ratio || 0)) / 2);
         });
-        pts.push({ w, risk: cSum > 0 ? (rSum / cSum) * 100 : 0, margin: mSum });
+        pts.push({ w: w, risk: cSum > 0 ? (rSum / cSum) * 100 : 0, margin: mSum });
       }
-      const minR = Math.min(...pts.map(p => p.risk)) * 0.92;
-      const maxR = Math.max(...pts.map(p => p.risk)) * 1.05 || 1;
-      const minM = Math.min(...pts.map(p => p.margin)) * 0.92;
-      const maxM = Math.max(...pts.map(p => p.margin)) * 1.05 || 1;
-      const coords = pts.map(p => ({
-        ...p,
-        x: pad + ((p.risk - minR) / Math.max(0.01, maxR - minR)) * pW,
-        y: pad + pH - ((p.margin - minM) / Math.max(0.01, maxM - minM)) * pH
-      }));
-      const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-      const curW = Number(document.getElementById("riskSlider")?.value || 0.5);
-      const circles = coords.map(c => {
+      const minR = Math.min.apply(null, pts.map(function(p) { return p.risk; })) * 0.92;
+      const maxR = Math.max.apply(null, pts.map(function(p) { return p.risk; })) * 1.05 || 1;
+      const minM = Math.min.apply(null, pts.map(function(p) { return p.margin; })) * 0.92;
+      const maxM = Math.max.apply(null, pts.map(function(p) { return p.margin; })) * 1.05 || 1;
+      const coords = pts.map(function(p) {
+        return {
+          w: p.w,
+          risk: p.risk,
+          margin: p.margin,
+          x: pad + ((p.risk - minR) / Math.max(0.01, maxR - minR)) * pW,
+          y: pad + pH - ((p.margin - minM) / Math.max(0.01, maxM - minM)) * pH
+        };
+      });
+      const poly = coords.map(function(c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+      const sliderEl = document.getElementById("riskSlider");
+      const curW = sliderEl ? Number(sliderEl.value) : 0.5;
+      const circles = coords.map(function(c) {
         const active = Math.abs(c.w - curW) < 0.06;
-        return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${active ? 6.5 : 4.2}" fill="${active ? "#38bdf8" : "#10b981"}" stroke="#f8fafc" stroke-width="1.3" style="cursor:pointer" onclick="selectParetoWeight(${c.w})"><title>Weight ${c.w}: Risk ${c.risk.toFixed(1)}% | Margin ${fmtMoney(c.margin)}</title></circle>`;
+        return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + (active ? 6.5 : 4.2) + '" fill="' + (active ? "#38bdf8" : "#10b981") + '" stroke="#f8fafc" stroke-width="1.3" style="cursor:pointer" onclick="selectParetoWeight(' + c.w + ')"><title>Weight ' + c.w + ': Risk ' + c.risk.toFixed(1) + '% | Margin ' + fmtMoney(c.margin) + "</title></circle>";
       }).join("");
-      pSvg.innerHTML = `<rect x="${pad}" y="${pad}" width="${pW}" height="${pH}" fill="#0f172a" stroke="#243147" /><polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${poly}" />${circles}<text x="${pad}" y="${pad - 8}" fill="#94a3b8" font-size="9">CALIBRATED MARGIN (Y)</text><text x="${W - pad}" y="${H - 6}" fill="#94a3b8" font-size="9" text-anchor="end">PORTFOLIO RISK EXPOSURE % (X) →</text>`;
+      pSvg.innerHTML = '<rect x="' + pad + '" y="' + pad + '" width="' + pW + '" height="' + pH + '" fill="#0f172a" stroke="#243147" /><polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="' + poly + '" />' + circles + '<text x="' + pad + '" y="' + (pad - 8) + '" fill="#94a3b8" font-size="9">CALIBRATED MARGIN (Y)</text><text x="' + (W - pad) + '" y="' + (H - 6) + '" fill="#94a3b8" font-size="9" text-anchor="end">PORTFOLIO RISK EXPOSURE % (X) →</text>';
     }
 
     const pBody = document.getElementById("plantRoutingBody");
@@ -1374,21 +1382,23 @@ function v4RefreshAllWidgets() {
         { id: "CKR-PLANT", name: "Cikarang Industrial Plant", cap: 14, freight: 2.40, used: 0, net: 0, skus: [] },
         { id: "SUB-PORT", name: "Surabaya East Port", cap: 12, freight: 4.80, used: 0, net: 0, skus: [] }
       ];
-      opt.allocations.forEach(a => {
+      opt.allocations.forEach(function(a) {
         let rem = a.qty || 0;
         const uMargin = rem > 0 ? (a.adjMargin || 0) / rem : 0;
-        hubs.forEach(h => {
+        hubs.forEach(function(h) {
           if (rem <= 0) return;
           const take = Math.min(rem, Math.max(0, h.cap - h.used));
           if (take > 0) {
             h.used += take;
             h.net += take * uMargin - take * h.freight;
-            h.skus.push(`${String(a.sku_id).split("-").pop()}:${take}`);
+            h.skus.push(String(a.sku_id).split("-").pop() + ":" + take);
             rem -= take;
           }
         });
       });
-      pBody.innerHTML = hubs.map(h => `<tr><td><span class="plant-pill">${h.id}</span><div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${h.name}</div></td><td><strong>${h.used}</strong> / ${h.cap} u</td><td>${fmtMoney(h.used * h.freight)}</td><td style="color:#34d399;font-weight:700;">${fmtMoney(h.net)}</td><td style="font-family:monospace;font-size:0.75rem;">${h.skus.join(", ") || "—"}</td></tr>`).join("");
+      pBody.innerHTML = hubs.map(function(h) {
+        return '<tr><td><span class="plant-pill">' + h.id + '</span><div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + h.name + "</div></td><td><strong>" + h.used + "</strong> / " + h.cap + " u</td><td>" + fmtMoney(h.used * h.freight) + '</td><td style="color:#34d399;font-weight:700;">' + fmtMoney(h.net) + '</td><td style="font-family:monospace;font-size:0.75rem;">' + (h.skus.join(", ") || "—") + "</td></tr>";
+      }).join("");
     }
   } catch (err) {
     console.warn("v4 widget refresh warning:", err);
@@ -1404,6 +1414,6 @@ if (typeof runEngine === "function") {
   };
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", function() {
   setTimeout(v4RefreshAllWidgets, 80);
 });

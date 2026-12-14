@@ -267,7 +267,7 @@
     .cmd-item:hover { border-color: var(--cyan); background: var(--surface-3); }
 
 
-/* === v4.0.0 Unified Enterprise Suite Styles === */
+/* === v4.0.0 Production Suite Styles === */
 .nl-prompt-bar {
   display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
   margin-top: 12px; padding: 10px 14px; border-radius: 10px;
