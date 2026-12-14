@@ -575,7 +575,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const base6M = baseMargin * 6;
   const erosion = Math.max(0, base6M - totalStressedMargin);
   const erosionPct = base6M > 0 ? (erosion / base6M) * 100 : 0;
-  const survival = Math.round((0.6 * (feasibleMonths / 6) + 0.4 * Math.max(0, 1 - erosionPct / 100)) * 100);
+  const survival = Math.max(0, Math.min(100, Math.round(100 - (erosionPct * (6 / v4HorizonMonths) * 0.42) - (breachMonths * (36 / v4HorizonMonths)))));
   return { stressedBudget, timeline, survival, erosion, erosionPct, firstBreach };
 }
 
@@ -1291,6 +1291,12 @@ function v4RefreshAllWidgets() {
   try {
     if (typeof lastReport === "undefined" || !lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
+
+    
+    const ct = document.getElementById("twinChartTitle");
+    if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
+    const kt = document.getElementById("twinKpiTitle");
+    if (kt) kt.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
 
     const pill = document.getElementById("npvPill");
     if (pill) {
