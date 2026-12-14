@@ -1,7 +1,5 @@
 var v4HorizonMonths = 6;
 var v4PinnedBaseline = null;
-var v4HorizonMonths = 6;
-var v4PinnedBaseline = null;
 const STORAGE_KEY = "erp_strat_engine_v160_state";
 const GENESIS = "0".repeat(64);
 const PALETTE = ["#38bdf8", "#10b981", "#818cf8", "#f59e0b", "#ec4899", "#14b8a6"];
@@ -26,7 +24,7 @@ const I18N = {
     lbl_budget: "Working Capital Ceiling", lbl_shock: "Monthly Cost Inflation Shock",
     lbl_drift: "Monthly Vendor Risk Drift", lbl_haircut: "Crisis Budget Haircut",
     lbl_weight: "Risk Aversion Weight (VaR + Vendor)", lbl_override: "CONTROLLER Override: Unlock RED Guardrail SKUs",
-    lbl_dist: "Capital Distribution by SKU", panel_twin_title: `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`,
+    lbl_dist: "Capital Distribution by SKU", panel_twin_title: "What-If Digital Twin — 6-Month Margin & Liquidity Trajectory",
     leg_base: "Baseline Margin (/mo)", leg_stress: "Stressed Margin (/mo)",
     leg_comp: "Margin Compression (<65%)", leg_breach: "Capital Floor Breach",
     panel_matrix_title: "Interactive SKU Portfolio & Multi-Objective Allocation Matrix",
@@ -539,7 +537,6 @@ function calibrateSkus() {
     const buf = 0.25 + 0.20 * s.var_ratio + 0.12 * s.vendor_risk_index + 0.10 * strictness + (s.guardrail_zone === "RED" ? 0.05 : 0);
     const floor = s.unit_cost * (1 + buf);
     const maxStep = basePrice * 1.15;
-  const minDynY = Math.min(0, ...skus.map(x => Number(x.margin ?? x.stressed ?? x.val ?? 0))) * 1.15;
     let effPrice = basePrice;
     let policyAction = "HOLD_ABOVE_FLOOR";
     if (basePrice < floor) {
@@ -656,11 +653,9 @@ async function runStrategicCycle(commit) {
   renderSkuTable(opt.allocations);
   renderTwinSvg(opt.totalMargin, twin.timeline);
   renderMonthStrip(opt.totalMargin, twin.timeline);
-  const ctEl = document.getElementById("twinChartTitle");
-  if (ctEl) ctEl.textContent = `What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory`;
-  const ktEl = document.getElementById("twinKpiTitle");
-  if (ktEl) ktEl.textContent = `${v4HorizonMonths}M TWIN SURVIVAL SCORE`;
-  if (typeof v4RefreshAllWidgets === "function") v4RefreshAllWidgets();
+  const ctEl = document.getElementById('twinChartTitle'); if (ctEl) ctEl.textContent = 'What-If Digital Twin — ' + v4HorizonMonths + '-Month Margin & Liquidity Trajectory';
+  const ktEl = document.getElementById('twinKpiTitle'); if (ktEl) ktEl.textContent = v4HorizonMonths + 'M TWIN SURVIVAL SCORE';
+  if (typeof v4RefreshAllWidgets === 'function') v4RefreshAllWidgets();
 
   lastReport = { role, budget, shock, drift, haircut, survival: twin.survival, erosion: twin.erosion, erosionPct: twin.erosionPct, opt, timeline: twin.timeline };
 
@@ -884,6 +879,7 @@ function simulateTamper() {
   }
   auditChain[0].payloadStr = auditChain[0].payloadStr.replace(/"deployed_usd":[^,}]+/, '"deployed_usd":999999.99');
   verifyChain(false);
+}
 
 function renderLedger() {
   const body = document.getElementById("ledgerBody");
@@ -1158,7 +1154,7 @@ async function syncFromBackendWarehouse() {
 
 
 // ============================================================================
-// v4.0.2 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
+// v4.0.7 VERIFIED STABLE ENTERPRISE SUITE EXTENSIONS
 // ============================================================================
 
 function v4EscapeHtml(str) {
@@ -1174,6 +1170,10 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
+  const ct = document.getElementById("twinChartTitle");
+  if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
+  const kt = document.getElementById("twinKpiTitle");
+  if (kt) kt.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
   if (typeof runStrategicCycle === "function") runStrategicCycle(false);
 }
 
@@ -1218,7 +1218,7 @@ function openBoardBriefModal() {
   const anomalies = portfolio.filter(function(s) { return (s.vendor_risk_index * 0.55 + s.var_ratio * 0.45) * 100 >= 32; });
   const topSku = [...lastReport.opt.allocations].sort(function(a, b) { return (b.utility || 0) - (a.utility || 0); })[0];
   alert([
-    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.2",
+    "EXECUTIVE BOARD BRIEF — ERP STRAT ENGINE v4.0.7",
     "Generated (UTC): " + new Date().toISOString(),
     "------------------------------------------------------------",
     "• Capital Deployed: " + fmtMoney(lastReport.opt.totalCapital) + " / " + fmtMoney(lastReport.budget) + " (" + lastReport.opt.utilPct.toFixed(1) + "%)",
@@ -1235,7 +1235,7 @@ function exportFullJsonBundle() {
     engine: "erp-strat-engine",
     version: "4.0.2",
     exported_at_utc: new Date().toISOString(),
-    portfolio: typeof portfolio !== "undefined" ? portfolio : [],
+    state: typeof state !== "undefined" ? state : {},
     audit_chain: typeof auditChain !== "undefined" ? auditChain : []
   }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -1303,10 +1303,6 @@ function v4RefreshAllWidgets() {
     if (typeof lastReport === "undefined" || !lastReport || !lastReport.opt) return;
     const opt = lastReport.opt;
 
-        const ctSync = document.getElementById("twinChartTitle");
-    if (ctSync) ctSync.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
-    const ktSync = document.getElementById("twinKpiTitle");
-    if (ktSync) ktSync.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
     const pill = document.getElementById("npvPill");
     if (pill) {
       const cap = opt.totalCapital || 1;
