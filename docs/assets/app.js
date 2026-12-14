@@ -22,7 +22,7 @@ const I18N = {
     lbl_budget: "Working Capital Ceiling", lbl_shock: "Monthly Cost Inflation Shock",
     lbl_drift: "Monthly Vendor Risk Drift", lbl_haircut: "Crisis Budget Haircut",
     lbl_weight: "Risk Aversion Weight (VaR + Vendor)", lbl_override: "CONTROLLER Override: Unlock RED Guardrail SKUs",
-    lbl_dist: "Capital Distribution by SKU", panel_twin_title: "What-If Digital Twin — ${v4HorizonMonths}-Month Margin & Liquidity Trajectory",
+    lbl_dist: "Capital Distribution by SKU", panel_twin_title: "What-If Digital Twin — 6-Month Margin & Liquidity Trajectory",
     leg_base: "Baseline Margin (/mo)", leg_stress: "Stressed Margin (/mo)",
     leg_comp: "Margin Compression (<65%)", leg_breach: "Capital Floor Breach",
     panel_matrix_title: "Interactive SKU Portfolio & Multi-Objective Allocation Matrix",
@@ -786,10 +786,9 @@ function renderTwinSvg(baseline, timeline) {
   window.__twinData = { baseline, timeline };
   const svg = document.getElementById("twinSvg");
   const W = 820, H = 215, padL = 74, padR = 24, padT = 20, padB = 30;
-  const minVal = Math.min(0, ...months.map(x => x.margin)) * 1.15;
-  const maxVal = Math.max(Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100), 10);
+  const maxVal = Math.max(baseline * 1.15, ...timeline.map(t => t.margin), 100);
   const pW = W - padL - padR, pH = H - padT - padB;
-  const xOf = i => padL + ((i) / Math.max(1, v4HorizonMonths - 1)) * pW;
+  const xOf = i => padL + (i / 5) * pW;
   const yOf = v => padT + pH - (Math.max(0, v) / maxVal) * pH;
 
   let grid = "";
