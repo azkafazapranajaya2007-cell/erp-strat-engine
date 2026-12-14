@@ -553,7 +553,7 @@ function simulate6M(calibrated, baseMargin, budget, shock, drift, haircut, weigh
   const timeline = [];
   let feasibleMonths = 0, totalStressedMargin = 0, firstBreach = null;
 
-  for (let m = 1; m <= 6; m++) {
+  for (let m = 1; m <= v4HorizonMonths; m++) {
     simSkus = simSkus.map(s => {
       const sell = s.unit_cost + s.expected_unit_margin;
       const newCost = s.unit_cost * (1 + shock);
@@ -643,7 +643,7 @@ async function runStrategicCycle(commit) {
   animateKpi("kpiMargin", opt.totalMargin, v => fmtMoney(v));
   document.getElementById("kpiPricing").textContent = `${repriced} / ${calibrated.length} SKUs floor-calibrated`;
   animateKpi("kpiSurvival", twin.survival, v => `${Math.round(v)} / 100`);
-  document.getElementById("kpiErosion").textContent = `6M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
+  document.getElementById("kpiErosion").textContent = `${v4HorizonMonths}M Erosion: ${fmtMoney(twin.erosion, true)} (${twin.erosionPct.toFixed(1)}%)`;
 
   updateMoodAtmosphere(twin.survival, opt.status === "INFEASIBLE_BUDGET");
   renderDistributionBar(opt.allocations, budget, opt.unallocated);
@@ -1159,7 +1159,11 @@ function toggleHorizonMonths() {
   v4HorizonMonths = v4HorizonMonths === 6 ? 12 : 6;
   const btn = document.getElementById("btnHorizonToggle");
   if (btn) btn.textContent = "Horizon: " + v4HorizonMonths + "M";
-  v4RefreshAllWidgets();
+  const ct = document.getElementById("twinChartTitle");
+  if (ct) ct.textContent = "What-If Digital Twin — " + v4HorizonMonths + "-Month Margin & Liquidity Trajectory";
+  const kt = document.getElementById("twinKpiTitle");
+  if (kt) kt.textContent = v4HorizonMonths + "M TWIN SURVIVAL SCORE";
+  if (typeof runEngine === "function") runEngine();
 }
 
 function togglePinScenario() {
